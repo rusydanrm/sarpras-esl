@@ -53,7 +53,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Peminjaman Ruangan & Barang</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Manajemen permohonan peminjaman sarana prasarana, jadwal penggunaan, dan status pengembalian</p>
             </div>
 
             <div class="flex items-center gap-3">
@@ -152,10 +151,7 @@
                     <div class="w-10 h-10 rounded-xl bg-[#0A0E2E] flex items-center justify-center text-[#ffa916] shrink-0 shadow-xs">
                         <x-heroicon-o-calendar-days class="w-5 h-5 stroke-2" />
                     </div>
-                    <div>
-                        <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Ajukan Peminjaman</h2>
-                        <p class="text-xs text-[#6C7E75] mt-0.5">Booking pemakaian sarana ruangan atau fasilitas barang inventaris</p>
-                    </div>
+                    <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Ajukan Peminjaman</h2>
                 </div>
                 <button type="button" @click="modalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1.5 rounded-lg hover:bg-[#F4F6F5] transition-colors cursor-pointer">
                     <x-heroicon-o-x-mark class="w-5 h-5" />

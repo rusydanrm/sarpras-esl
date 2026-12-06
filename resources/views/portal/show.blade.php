@@ -111,9 +111,8 @@
                 <div>
                     <h2 class="text-lg font-bold text-[#0A0E2E] flex items-center gap-2">
                         <x-heroicon-o-clipboard-document-list class="w-5 h-5 text-[#ffa916]" />
-                        <span>Daftar Inventaris Sarana & Prasarana</span>
+                        <span>Daftar Inventaris Barang</span>
                     </h2>
-                    <p class="text-xs text-[#6C7E75]">Katalog barang, kuantitas, nilai perolehan, dan kondisi fisik aset</p>
                 </div>
 
                 <!-- Condition Filter Pills -->

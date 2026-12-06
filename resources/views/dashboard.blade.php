@@ -1,9 +1,8 @@
-<x-layouts.app>
+<x-layouts.app title="Dashboard">
     <!-- START: Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B130F] -tracking-tight">Dashboard</h1>
-            <p class="text-xs sm:text-sm text-[#6C7E75] mt-0.5">An easy way to manage campus assets with care and precision.</p>
         </div>
         <div class="flex items-center gap-3">
             <button class="inline-flex items-center gap-2.5 bg-white border border-[#E9EFEF] px-4 py-2 rounded-full text-xs font-semibold text-[#0B130F] shadow-[0_2px_8px_rgba(11,19,15,0.02)] cursor-default">
@@ -31,9 +30,8 @@
                 </svg>
 
                 <div class="relative z-10">
-                    <span class="alert-spark-badge">Informasi Aset</span>
-                    <div class="alert-spark-date">{{ now()->format('d M Y') }} • ESL IPB</div>
-                    <div class="alert-spark-text">Total estimasi nilai perolehan aset Rp {{ number_format($totalNilaiAset, 0, ',', '.') }}</div>
+                    <span class="alert-spark-badge mb-3">Valuasi Aset</span>
+                    <div class="alert-spark-text">Perolehan Rp {{ number_format($totalNilaiAset, 0, ',', '.') }}</div>
                     <div class="text-xs text-slate-300 font-medium mt-1.5">
                         Nilai buku saat ini: <span class="text-[#ffa916] font-bold">Rp {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
                     </div>
@@ -57,10 +55,6 @@
                         </div>
                     </div>
                     <div class="stat-value-spark">{{ $totalRuangan }} <span class="text-base font-bold text-[#6C7E75]">Ruang</span></div>
-                    <div class="trend-badge-spark text-emerald-600">
-                        <x-heroicon-o-arrow-up-right class="w-3.5 h-3.5" />
-                        <span>100% Aktif & Terdata di DIR</span>
-                    </div>
                 </div>
                 <div class="-mx-4 -mb-3 mt-2">
                     <div id="income-sparkline"></div>
@@ -71,16 +65,12 @@
             <div class="card-spark flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between">
-                        <span class="stat-label-spark">Total Barang Terdaftar</span>
+                        <span class="stat-label-spark">Total Barang</span>
                         <div class="text-slate-400">
                             <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
                         </div>
                     </div>
                     <div class="stat-value-spark">{{ number_format($totalBarang) }} <span class="text-base font-bold text-[#6C7E75]">Unit</span></div>
-                    <div class="trend-badge-spark text-[#b45309]">
-                        <x-heroicon-o-arrow-up-right class="w-3.5 h-3.5" />
-                        <span>Inventaris Departemen & Ruangan</span>
-                    </div>
                 </div>
                 <div class="-mx-4 -mb-3 mt-2">
                     <div id="return-sparkline"></div>
@@ -111,12 +101,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-baseline gap-2 mb-1">
+                    <div class="mb-2">
                         <span class="text-2xl font-extrabold text-[#0B130F] tracking-tight">{{ number_format($totalBarang) }} Unit</span>
-                        <span class="text-xs font-bold text-emerald-600 flex items-center gap-0.5">
-                            <x-heroicon-o-arrow-up-right class="w-3 h-3" />
-                            100% Tersebar di Fasilitas
-                        </span>
                     </div>
                     <div id="revenue-chart" class="w-full"></div>
                 </div>

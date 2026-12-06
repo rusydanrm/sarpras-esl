@@ -8,10 +8,12 @@ use Illuminate\View\View;
 class GuestLayout extends Component
 {
     public bool $showHeaderLogo;
+    public ?string $title;
 
-    public function __construct(bool $showHeaderLogo = true)
+    public function __construct(bool $showHeaderLogo = true, ?string $title = null)
     {
         $this->showHeaderLogo = $showHeaderLogo;
+        $this->title = $title;
     }
 
     /**

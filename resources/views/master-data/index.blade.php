@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Master Data">
     <div x-data="{
         modalOpen: {{ $errors->any() ? 'true' : 'false' }},
         editData: null,
@@ -49,7 +49,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Master Data Referensi</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Pusat pengaturan data rujukan gedung dan jenis kategori aset sarpras ESL</p>
             </div>
 
             <div class="flex items-center gap-2.5">
@@ -106,14 +105,9 @@
                             <x-dynamic-component :component="'heroicon-o-' . ($meta['icon'] ?? 'circle-stack')" class="w-4 h-4" />
                         </span>
                     </div>
-                    <div>
-                        <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
-                            {{ $tabCounts[$key] ?? 0 }}
-                            <span class="text-xs font-semibold text-[#6C7E75]">Data</span>
-                        </div>
-                        <div class="text-[11px] text-[#6C7E75] truncate mt-1">
-                            {{ $meta['deskripsi'] ?? 'Data referensi sistem' }}
-                        </div>
+                    <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
+                        {{ $tabCounts[$key] ?? 0 }}
+                        <span class="text-xs font-semibold text-[#6C7E75]">Data</span>
                     </div>
                 </a>
             @endforeach
@@ -182,14 +176,9 @@
                     <div class="w-8 h-8 rounded-xl bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center shrink-0">
                         <x-dynamic-component :component="'heroicon-o-' . ($konfig['icon'] ?? 'circle-stack')" class="w-4 h-4" />
                     </div>
-                    <div>
-                        <h2 class="text-base font-bold text-[#0A0E2E]"
-                            x-text="editData ? 'Edit ' + '{{ $konfig['label'] }}' : 'Tambah ' + '{{ $konfig['label'] }}' + ' Baru'">
-                        </h2>
-                        <p class="text-xs text-[#6C7E75]"
-                            x-text="editData ? 'Perbarui informasi data referensi ini' : 'Tambahkan entitas rujukan baru ke sistem'">
-                        </p>
-                    </div>
+                    <h2 class="text-base font-bold text-[#0A0E2E]"
+                        x-text="editData ? 'Edit ' + '{{ $konfig['label'] }}' : 'Tambah ' + '{{ $konfig['label'] }}' + ' Baru'">
+                    </h2>
                 </div>
                 <button type="button" @click="modalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1 rounded-lg">
                     <x-heroicon-o-x-mark class="w-5 h-5" />

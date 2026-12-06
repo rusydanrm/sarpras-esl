@@ -1,10 +1,13 @@
+@props(['title' => null])
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ? $title . ' — ' : '' }}Portal Sarpras ESL IPB University</title>
+    <title>{{ $title ? $title . ' — ' : '' }}Portal Sarpras ESL</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,12 +24,9 @@
                         class="h-9 sm:h-10 w-auto object-contain">
                 </a>
                 <div class="hidden sm:block h-6 w-px bg-[#E9EFEF]"></div>
-                <div class="hidden sm:flex items-center gap-2">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0A0E2E] text-[#ffa916]">
-                        PORTAL PUBLIK
-                    </span>
-                    <span class="text-xs text-[#6C7E75] font-medium hidden md:inline">Transparansi Sarana & Prasarana</span>
-                </div>
+                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0A0E2E] text-[#ffa916]">
+                    PORTAL PUBLIK
+                </span>
             </div>
 
             <div class="flex items-center gap-3">
@@ -70,8 +70,6 @@
                 <span>&copy; {{ date('Y') }} Departemen Ekonomi Sumberdaya dan Lingkungan — IPB University</span>
             </div>
             <div class="flex items-center gap-4 text-[11px]">
-                <span>Sistem Informasi Manajemen Sarana & Prasarana</span>
-                <span class="text-[#E9EFEF]">•</span>
                 <a href="{{ route('login') }}" class="text-[#0A0E2E] font-semibold hover:text-[#ffa916] transition-colors">Area Login Staf & Dosen</a>
             </div>
         </div>

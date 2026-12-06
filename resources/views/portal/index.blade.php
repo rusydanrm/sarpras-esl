@@ -41,17 +41,9 @@
             </div>
 
             <div class="relative z-10">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-semibold backdrop-blur-xs mb-3.5">
-                    <span class="w-2 h-2 rounded-full bg-[#ffa916] animate-pulse"></span>
-                    <span>Katalog Terbuka Sarana & Prasarana ESL IPB</span>
-                </div>
-
-                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mb-2.5 text-white">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-5 text-white">
                     Data Fasilitas, Inventaris & Ruangan
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-300 max-w-2xl font-medium leading-relaxed mb-6">
-                    Transparansi pencatatan aset inventaris sarana dan prasarana Departemen Ekonomi Sumberdaya dan Lingkungan, Fakultas Ekonomi dan Manajemen, IPB University.
-                </p>
 
                 <!-- Quick Stats Pills -->
                 <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -125,20 +117,15 @@
             </div>
 
             <!-- Search Toolbar Card -->
-            <div class="bg-white p-4 rounded-2xl border border-[#E9EFEF] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="relative flex-1">
+            <div class="bg-white p-4 rounded-2xl border border-[#E9EFEF] shadow-2xs">
+                <div class="relative max-w-md">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6C7E75]">
                         <x-heroicon-o-magnifying-glass class="w-4 h-4" />
                     </div>
                     <input type="text" form="filterForm" name="cari" value="{{ request('cari') }}"
-                        placeholder="Cari nama ruangan atau kode ruangan (contoh: RK. 2.01)..."
+                        placeholder="Cari nama atau kode ruangan..."
                         x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full pl-9 pr-3.5 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
-                </div>
-
-                <div class="flex items-center gap-2 text-xs text-[#6C7E75]">
-                    <span class="inline-block w-2 h-2 rounded-full bg-[#10B981]"></span>
-                    <span>Klik kartu untuk menelusuri rincian barang & kondisi</span>
                 </div>
             </div>
         </div>

@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Maintenance & Repair">
     <div x-data="{
         catatModalOpen: {{ $errors->any() ? 'true' : 'false' }},
         bukaCatatServis(barangId = null) {
@@ -59,8 +59,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Maintenance & Repair (MR)</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Sistem monitoring kelayakan kondisi aset, riwayat servis,
-                    dan pencatatan pemeliharaan ESL</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -123,14 +121,9 @@
                         <x-heroicon-o-archive-box class="w-4 h-4" />
                     </span>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
-                        {{ number_format($totalUnit, 0, ',', '.') }} <span
-                            class="text-sm font-semibold text-[#6C7E75]">Unit</span>
-                    </div>
-                    <div class="text-xs text-[#6C7E75] mt-1 font-medium">
-                        Seluruh inventaris aktif Departemen ESL
-                    </div>
+                <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
+                    {{ number_format($totalUnit, 0, ',', '.') }} <span
+                        class="text-sm font-semibold text-[#6C7E75]">Unit</span>
                 </div>
             </div>
 
@@ -144,14 +137,9 @@
                         <x-heroicon-o-check-circle class="w-4 h-4" />
                     </span>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold text-emerald-600 tracking-tight">
-                        {{ number_format($totalBaik, 0, ',', '.') }} <span
-                            class="text-sm font-semibold text-[#6C7E75]">Unit</span>
-                    </div>
-                    <div class="text-xs text-[#6C7E75] mt-1 font-medium">
-                        Aset dalam kondisi optimal & prima
-                    </div>
+                <div class="text-2xl font-extrabold text-emerald-600 tracking-tight">
+                    {{ number_format($totalBaik, 0, ',', '.') }} <span
+                        class="text-sm font-semibold text-[#6C7E75]">Unit</span>
                 </div>
             </div>
 
@@ -165,14 +153,9 @@
                         <x-heroicon-o-wrench-screwdriver class="w-4 h-4" />
                     </span>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold text-amber-600 tracking-tight">
-                        {{ number_format($totalPerluPerbaikan, 0, ',', '.') }} <span
-                            class="text-sm font-semibold text-[#6C7E75]">Unit</span>
-                    </div>
-                    <div class="text-xs text-[#6C7E75] mt-1 font-medium">
-                        Akumulasi Rusak Ringan & Rusak Berat
-                    </div>
+                <div class="text-2xl font-extrabold text-amber-600 tracking-tight">
+                    {{ number_format($totalPerluPerbaikan, 0, ',', '.') }} <span
+                        class="text-sm font-semibold text-[#6C7E75]">Unit</span>
                 </div>
             </div>
 
@@ -186,13 +169,8 @@
                         <x-heroicon-o-banknotes class="w-4 h-4" />
                     </span>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
-                        Rp {{ number_format($totalBiayaServis, 0, ',', '.') }}
-                    </div>
-                    <div class="text-xs text-[#6C7E75] mt-1 font-medium">
-                        Akumulasi pengeluaran pemeliharaan
-                    </div>
+                <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
+                    Rp {{ number_format($totalBiayaServis, 0, ',', '.') }}
                 </div>
             </div>
         </div>

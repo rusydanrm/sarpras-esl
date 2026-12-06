@@ -36,9 +36,6 @@
                                             <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-[#0A0E2E] text-white">Anda</span>
                                         @endif
                                     </div>
-                                    <div class="text-[11px] text-[#6C7E75]">
-                                        ID: #{{ $p->user_id }}
-                                    </div>
                                 </div>
                             </div>
                         </td>

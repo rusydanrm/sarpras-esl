@@ -40,7 +40,6 @@
                 </span>
                 <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Smart Impor Excel</h1>
             </div>
-            <p class="text-xs text-[#6C7E75] font-medium">Migrasi data inventaris cepat melalui berkas spreadsheet resmi atau tempel langsung dari lembar kerja Excel (format DIR/DBR)</p>
         </div>
 
         @if ($errors->any())
@@ -242,7 +241,6 @@
                                 @endforeach
                             </select>
                         </div>
-                        <p class="text-[11px] text-[#6C7E75] mt-1">Seluruh baris data yang Anda tempel di bawah akan didaftarkan ke ruangan yang dipilih.</p>
                     </div>
 
                     <!-- Textarea Clipboard -->
@@ -252,19 +250,18 @@
                                 Tempelkan Seluruh Baris Data Tabel di Sini <span class="text-rose-500">*</span>
                             </label>
                             <span class="text-[11px] font-bold text-[#6C7E75] bg-[#F4F6F5] px-2.5 py-0.5 rounded-full border border-[#E9EFEF]">
-                                <span x-text="rowCount" class="text-[#0A0E2E] font-extrabold"></span> baris data terdeteksi
+                                <span x-text="rowCount" class="text-[#0A0E2E] font-extrabold"></span> baris terdeteksi
                             </span>
                         </div>
                         <div class="relative">
                             <textarea name="data_tempel" rows="10" required
                                 x-model="pastedText"
                                 class="w-full bg-[#F7F8F9] border border-[#DEE2E7] rounded-2xl px-4 py-3 text-xs font-mono text-[#0A0E2E] placeholder-slate-400 focus:outline-none focus:border-[#ffa916] focus:bg-white transition-colors leading-relaxed shadow-inner"
-                                placeholder="Klik di sini, lalu tekan Ctrl + V untuk menempelkan data yang telah Anda copy dari lembar kerja Excel..."></textarea>
+                                placeholder="Klik di sini, lalu tekan Ctrl + V..."></textarea>
                         </div>
-                        <div class="flex items-center justify-between mt-1 text-[11px] text-[#6C7E75]">
-                            <span>Kolom 'Jumlah Harga' dan 'Penguasaan' akan diabaikan otomatis oleh parser cerdas.</span>
-                            <button type="button" @click="pastedText = ''" x-show="pastedText" class="text-rose-600 hover:underline font-semibold cursor-pointer">
-                                Bersihkan Kolom Teks
+                        <div class="flex justify-end mt-1.5" x-show="pastedText">
+                            <button type="button" @click="pastedText = ''" class="text-[11px] text-rose-600 hover:underline font-semibold cursor-pointer">
+                                Bersihkan Teks
                             </button>
                         </div>
                     </div>
@@ -284,12 +281,9 @@
         <!-- Recent Import Logs Section (Spark Admin Style) -->
         @if (isset($recentLogs) && count($recentLogs) > 0)
             <div class="mt-8 bg-white border border-[#E9EFEF] rounded-2xl p-6 shadow-2xs">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2">
-                        <x-heroicon-o-clock class="w-4 h-4 text-[#ffa916]" />
-                        <h2 class="text-sm font-bold text-[#0A0E2E]">Riwayat Impor Terakhir</h2>
-                    </div>
-                    <span class="text-[11px] text-[#6C7E75] font-medium">5 aktivitas impor inventaris terkini</span>
+                <div class="flex items-center gap-2 mb-4">
+                    <x-heroicon-o-clock class="w-4 h-4 text-[#ffa916]" />
+                    <h2 class="text-sm font-bold text-[#0A0E2E]">Riwayat Impor Terakhir</h2>
                 </div>
 
                 <div class="overflow-x-auto">

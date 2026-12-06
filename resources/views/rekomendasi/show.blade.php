@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app :title="$barang->nama_barang">
     <div x-data="{
         catatModalOpen: {{ $errors->hasAny(['jenis_tindakan', 'tanggal_tindakan', 'biaya']) ? 'true' : 'false' }},
         editModalOpen: {{ $errors->hasAny(['nama_barang', 'ruangan_id', 'jumlah', 'harga_satuan', 'masa_manfaat']) ? 'true' : 'false' }},
@@ -500,10 +500,7 @@
                     <div class="w-10 h-10 rounded-xl bg-[#0A0E2E] flex items-center justify-center text-[#ffa916] shrink-0 shadow-xs">
                         <x-heroicon-o-pencil class="w-5 h-5 stroke-2" />
                     </div>
-                    <div>
-                        <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Edit Data Barang</h2>
-                        <p class="text-xs text-[#6C7E75] mt-0.5">Perbarui spesifikasi, nilai perolehan, atau lokasi ruangan</p>
-                    </div>
+                    <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Edit Data Barang</h2>
                 </div>
                 <button type="button" @click="editModalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1.5 rounded-lg hover:bg-[#F4F6F5] transition-colors cursor-pointer">
                     <x-heroicon-o-x-mark class="w-5 h-5" />

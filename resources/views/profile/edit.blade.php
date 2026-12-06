@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Profil Akun">
     <div class="space-y-6">
 
         <!-- Page Header ala Spark Admin -->
@@ -12,7 +12,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Profil & Pengaturan Akun</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Kelola informasi data diri, keamanan kredensial, dan hak akses operasional Anda</p>
             </div>
 
             <div class="flex items-center gap-2.5">
@@ -93,10 +92,6 @@
                             <span class="font-bold text-[#0A0E2E] text-right">ESL IPB</span>
                         </div>
                         <div class="flex items-center justify-between text-xs">
-                            <span class="text-[#6C7E75] font-medium">ID Pengguna:</span>
-                            <span class="font-mono font-bold text-[#0A0E2E]">#{{ $user->user_id }}</span>
-                        </div>
-                        <div class="flex items-center justify-between text-xs">
                             <span class="text-[#6C7E75] font-medium">Bergabung:</span>
                             <span class="font-semibold text-[#0A0E2E]">{{ $user->created_at ? $user->created_at->translatedFormat('d M Y') : '-' }}</span>
                         </div>
@@ -122,25 +117,6 @@
                         </div>
                     @endif
                 </div>
-
-                <!-- Security Awareness Card (Spark Style) -->
-                <div class="alert-spark-card !min-h-0 !p-5">
-                    <svg class="alert-spark-bg-shape !w-24 !h-24 !-bottom-4 !-right-4" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g transform="translate(50,50)">
-                            <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" />
-                            <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(60)" />
-                            <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(120)" />
-                        </g>
-                    </svg>
-
-                    <div class="relative z-10 flex items-center gap-2 mb-2">
-                        <x-heroicon-o-shield-check class="w-4 h-4 text-[#ffa916]" />
-                        <span class="text-xs font-bold text-[#ffa916] uppercase tracking-wider">Keamanan Akun</span>
-                    </div>
-                    <p class="relative z-10 text-xs text-slate-300 leading-relaxed">
-                        Gunakan kombinasi sandi yang kuat dan jangan bagikan kredensial login Anda kepada pihak lain demi menjaga validitas data sarana prasarana departemen.
-                    </p>
-                </div>
             </div>
 
             <!-- Kolom Kanan: Form Edit Data Diri & Ganti Password -->
@@ -152,10 +128,7 @@
                         <div class="w-9 h-9 rounded-xl bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center shrink-0">
                             <x-heroicon-o-identification class="w-5 h-5" />
                         </div>
-                        <div>
-                            <h3 class="text-sm sm:text-base font-bold text-[#0A0E2E]">Informasi Profil & Data Diri</h3>
-                            <p class="text-xs text-[#6C7E75]">Perbarui nama lengkap dan alamat surel resmi civitas akademika</p>
-                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-[#0A0E2E]">Informasi Profil & Data Diri</h3>
                     </div>
 
                     <form method="POST" action="{{ route('profile.update') }}" class="space-y-4">
@@ -218,10 +191,7 @@
                         <div class="w-9 h-9 rounded-xl bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center shrink-0">
                             <x-heroicon-o-key class="w-5 h-5" />
                         </div>
-                        <div>
-                            <h3 class="text-sm sm:text-base font-bold text-[#0A0E2E]">Pembaruan Kata Sandi</h3>
-                            <p class="text-xs text-[#6C7E75]">Gunakan minimal 8 karakter dengan kombinasi angka dan huruf</p>
-                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-[#0A0E2E]">Pembaruan Kata Sandi</h3>
                     </div>
 
                     <form method="POST" action="{{ route('password.update') }}" class="space-y-4">

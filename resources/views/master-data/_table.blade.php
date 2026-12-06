@@ -33,9 +33,6 @@
                                     <div class="font-bold text-[#0A0E2E] text-sm truncate max-w-xs" title="{{ $nama }}">
                                         {{ $nama }}
                                     </div>
-                                    <div class="text-[11px] text-[#6C7E75]">
-                                        ID Referensi: #{{ $item->getKey() }}
-                                    </div>
                                 </div>
                             </div>
                         </td>

@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Daftar Akun">
     <div class="mb-6 text-center">
         <!-- Spark User Plus Icon Badge -->
         <div class="w-12 h-12 rounded-2xl bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center mx-auto mb-3.5 shadow-xs">

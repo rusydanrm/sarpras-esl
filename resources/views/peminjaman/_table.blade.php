@@ -80,13 +80,10 @@
                         <td>
                             @if ($p->status === 'Diajukan')
                                 <span class="badge-table warning">Diajukan</span>
-                                <span class="text-[10px] text-[#6C7E75] block mt-0.5">Menunggu Persetujuan</span>
                             @elseif ($p->status === 'Disetujui')
                                 <span class="badge-table success">Disetujui</span>
-                                <span class="text-[10px] text-emerald-600 block mt-0.5 font-medium">Siap Digunakan</span>
                             @elseif ($p->status === 'Dikembalikan')
                                 <span class="badge-table accent">Dikembalikan</span>
-                                <span class="text-[10px] text-[#6C7E75] block mt-0.5">Selesai</span>
                             @elseif ($p->status === 'Ditolak')
                                 <span class="badge-table danger">Ditolak</span>
                             @endif

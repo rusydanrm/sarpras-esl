@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Laporan & Rekap">
     <div x-data="{
         async terapkanFilter() {
             const form = document.getElementById('filterForm');
@@ -48,7 +48,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Laporan & Rekapitulasi</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Rekapitulasi inventaris barang, monitoring kondisi aset, serta ekspor dokumen resmi DIR/DBR</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -67,31 +66,21 @@
 
         <!-- 4 Bento Metric Cards ala Spark Admin -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <!-- Card 1: Alert Dark Navy Spark Card (Valuasi Aset) -->
-            <div class="alert-spark-card">
-                <!-- Inline SVG geometric decoration (Amber 6-pointed star with rounded caps) -->
-                <svg class="alert-spark-bg-shape" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g transform="translate(50,50)">
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(60)" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(120)" />
-                    </g>
-                </svg>
-
-                <div class="relative z-10">
-                    <span class="alert-spark-badge">Valuasi Total Aset</span>
-                    <div class="alert-spark-date">{{ now()->format('d M Y') }} • ESL IPB</div>
-                    <div class="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+            <!-- Card 1: Valuasi Total Aset -->
+            <div class="bg-white rounded-2xl border border-[#E9EFEF] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-[#6C7E75]">Valuasi Total Aset</span>
+                    <span class="w-8 h-8 rounded-xl bg-[#0A0E2E]/5 border border-[#E9EFEF] flex items-center justify-center text-[#0A0E2E]">
+                        <x-heroicon-o-banknotes class="w-4 h-4" />
+                    </span>
+                </div>
+                <div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
                         Rp {{ number_format($totalNilaiPerolehan, 0, ',', '.') }}
                     </div>
-                    <div class="text-[11px] text-slate-300 mt-1">
-                        Nilai Buku: <span class="text-[#ffa916] font-bold">Rp {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
+                    <div class="text-xs text-[#6C7E75] font-medium mt-1">
+                        Nilai Buku: <span class="text-emerald-600 font-bold">Rp {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
                     </div>
-                </div>
-
-                <div class="relative z-10 text-[11px] text-slate-300 font-medium flex items-center gap-1.5 mt-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#ffa916]"></span>
-                    <span>Susut: Rp {{ number_format($totalAkumulasiPenyusutan ?? 0, 0, ',', '.') }} • {{ number_format($totalAset, 0, ',', '.') }} aset</span>
                 </div>
             </div>
 
@@ -106,9 +95,6 @@
                 <div>
                     <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
                         {{ number_format($totalUnit, 0, ',', '.') }} <span class="text-sm font-semibold text-[#6C7E75]">Unit</span>
-                    </div>
-                    <div class="text-xs text-[#6C7E75] font-medium mt-1">
-                        Tersebar di seluruh ruangan ESL
                     </div>
                 </div>
             </div>

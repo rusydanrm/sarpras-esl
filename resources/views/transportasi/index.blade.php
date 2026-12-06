@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Transportasi">
     <div x-data="{
         modalOpen: {{ $errors->hasAny(['nama_kendaraan', 'plat_nomor', 'jenis_kendaraan', 'interval_servis_bulan']) ? 'true' : 'false' }},
         editData: null,
@@ -63,7 +63,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Transportasi & Armada Operasional</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Manajemen armada kendaraan dinas, monitoring servis berkala, pajak STNK, dan log perbaikan bengkel</p>
             </div>
 
             <div class="flex items-center gap-3">
@@ -118,13 +117,7 @@
                         <x-heroicon-o-truck class="w-5 h-5" />
                     </div>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">{{ $totalKendaraan }}</div>
-                    <div class="flex items-center gap-1.5 mt-1 text-xs text-[#6C7E75]">
-                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#0A0E2E]"></span>
-                        <span>Unit armada terdaftar</span>
-                    </div>
-                </div>
+                <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">{{ $totalKendaraan }}</div>
             </div>
 
             <!-- Card 2: Siap Operasional -->
@@ -139,7 +132,7 @@
                     <div class="text-2xl font-extrabold text-emerald-600 tracking-tight">{{ $kendaraanTersedia }}</div>
                     <div class="flex items-center gap-1.5 mt-1 text-xs text-emerald-700">
                         <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        <span>{{ $totalKendaraan > 0 ? round(($kendaraanTersedia / $totalKendaraan) * 100) : 0 }}% armada siap jalan</span>
+                        <span>{{ $totalKendaraan > 0 ? round(($kendaraanTersedia / $totalKendaraan) * 100) : 0 }}% siap jalan</span>
                     </div>
                 </div>
             </div>
@@ -152,14 +145,8 @@
                         <x-heroicon-o-wrench-screwdriver class="w-5 h-5" />
                     </div>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold @if($kendaraanPerluServis > 0) text-rose-600 @else text-[#0A0E2E] @endif tracking-tight">
-                        {{ $kendaraanPerluServis }}
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-1 text-xs @if($kendaraanPerluServis > 0) text-rose-700 @else text-[#6C7E75] @endif">
-                        <span class="inline-block w-1.5 h-1.5 rounded-full @if($kendaraanPerluServis > 0) bg-rose-500 @else bg-slate-400 @endif"></span>
-                        <span>{{ $kendaraanPerluServis > 0 ? 'Jatuh tempo / mendekati' : 'Semua armada terawat baik' }}</span>
-                    </div>
+                <div class="text-2xl font-extrabold @if($kendaraanPerluServis > 0) text-rose-600 @else text-[#0A0E2E] @endif tracking-tight">
+                    {{ $kendaraanPerluServis }}
                 </div>
             </div>
 
@@ -171,14 +158,8 @@
                         <x-heroicon-o-banknotes class="w-5 h-5" />
                     </div>
                 </div>
-                <div>
-                    <div class="text-xl font-extrabold text-[#0A0E2E] tracking-tight">
-                        Rp {{ number_format($totalBiayaServisTahunIni, 0, ',', '.') }}
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-1 text-xs text-[#6C7E75]">
-                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#ffa916]"></span>
-                        <span>Akumulasi log pemeliharaan</span>
-                    </div>
+                <div class="text-xl font-extrabold text-[#0A0E2E] tracking-tight">
+                    Rp {{ number_format($totalBiayaServisTahunIni, 0, ',', '.') }}
                 </div>
             </div>
         </div>
@@ -253,10 +234,7 @@
                     <div class="w-8 h-8 rounded-xl bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center shrink-0">
                         <x-heroicon-o-truck class="w-4 h-4" />
                     </div>
-                    <div>
-                        <h2 class="text-base font-bold text-[#0A0E2E]" x-text="editData ? 'Edit Kendaraan Dinas' : 'Tambah Kendaraan Dinas Baru'"></h2>
-                        <p class="text-xs text-[#6C7E75]">Lengkapi spesifikasi, data perolehan, dan jadwal operasional armada</p>
-                    </div>
+                    <h2 class="text-base font-bold text-[#0A0E2E]" x-text="editData ? 'Edit Kendaraan Dinas' : 'Tambah Kendaraan Dinas Baru'"></h2>
                 </div>
                 <button type="button" @click="modalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1 rounded-lg">
                     <x-heroicon-o-x-mark class="w-5 h-5" />

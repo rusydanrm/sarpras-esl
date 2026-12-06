@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Kelola Pengguna">
     <div x-data="{
         modalOpen: {{ $errors->any() ? 'true' : 'false' }},
         editData: null,
@@ -49,7 +49,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Kelola Pengguna</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Manajemen akun civitas, persetujuan pendaftaran staf, dan pengaturan hak akses peran ESL</p>
             </div>
 
             <div class="flex items-center gap-2.5">
@@ -93,13 +92,8 @@
                     <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                         <x-heroicon-o-bell-alert class="w-5 h-5 animate-bounce" />
                     </div>
-                    <div>
-                        <div class="text-sm font-bold text-amber-900">
-                            {{ $jumlahPending }} Akun Menunggu Persetujuan
-                        </div>
-                        <div class="text-xs text-amber-700/90 mt-0.5">
-                            Terdapat pendaftaran akun baru yang perlu diverifikasi dan diberikan penugasan hak akses oleh Administrator.
-                        </div>
+                    <div class="text-sm font-bold text-amber-900">
+                        {{ $jumlahPending }} Akun Menunggu Persetujuan
                     </div>
                 </div>
                 <button type="button" @click="pilihStatus('pending')"
@@ -112,28 +106,16 @@
 
         <!-- 4 Bento Metric Cards ala Spark Admin -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <!-- Card 1: Alert Dark Navy Spark Card (Total Pengguna) -->
-            <div class="alert-spark-card">
-                <!-- Inline SVG geometric decoration (Amber 6-pointed star with rounded caps) -->
-                <svg class="alert-spark-bg-shape" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g transform="translate(50,50)">
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(60)" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(120)" />
-                    </g>
-                </svg>
-
-                <div class="relative z-10">
-                    <span class="alert-spark-badge">Total Pengguna</span>
-                    <div class="alert-spark-date">{{ now()->format('d M Y') }} • ESL IPB</div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                        {{ $totalPengguna }} <span class="text-base font-semibold text-slate-300">Akun</span>
-                    </div>
+            <!-- Card 1: Total Pengguna -->
+            <div class="bg-white rounded-2xl border border-[#E9EFEF] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-[#6C7E75]">Total Pengguna</span>
+                    <span class="w-8 h-8 rounded-xl bg-[#0A0E2E]/5 border border-[#E9EFEF] flex items-center justify-center text-[#0A0E2E]">
+                        <x-heroicon-o-users class="w-4 h-4" />
+                    </span>
                 </div>
-
-                <div class="relative z-10 text-[11px] text-slate-300 font-medium flex items-center gap-1.5 mt-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#ffa916]"></span>
-                    <span>{{ $totalAktif }} pengguna aktif terverifikasi</span>
+                <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
+                    {{ $totalPengguna }} <span class="text-sm font-semibold text-[#6C7E75]">Akun</span>
                 </div>
             </div>
 
@@ -147,13 +129,8 @@
                         <x-heroicon-o-clock class="w-4 h-4" />
                     </span>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold tracking-tight {{ $jumlahPending > 0 ? 'text-amber-700' : 'text-[#0A0E2E]' }}">
-                        {{ $jumlahPending }} <span class="text-sm font-semibold text-[#6C7E75]">Akun</span>
-                    </div>
-                    <div class="text-xs text-[#6C7E75] font-medium mt-1">
-                        Pendaftaran mandiri staf
-                    </div>
+                <div class="text-2xl font-extrabold tracking-tight {{ $jumlahPending > 0 ? 'text-amber-700' : 'text-[#0A0E2E]' }}">
+                    {{ $jumlahPending }} <span class="text-sm font-semibold text-[#6C7E75]">Akun</span>
                 </div>
             </div>
 
@@ -165,14 +142,8 @@
                         <x-heroicon-o-check-circle class="w-4 h-4" />
                     </span>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold text-emerald-600 tracking-tight">
-                        {{ $totalAktif }} <span class="text-sm font-semibold text-[#6C7E75]">Akun</span>
-                    </div>
-                    <div class="inline-flex items-center gap-1.5 mt-1.5 text-xs font-bold text-emerald-600">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Akses operasional siap pakai</span>
-                    </div>
+                <div class="text-2xl font-extrabold text-emerald-600 tracking-tight">
+                    {{ $totalAktif }} <span class="text-sm font-semibold text-[#6C7E75]">Akun</span>
                 </div>
             </div>
 
@@ -184,13 +155,8 @@
                         <x-heroicon-o-academic-cap class="w-4 h-4" />
                     </span>
                 </div>
-                <div>
-                    <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
-                        {{ $roleCounts['dosen_tendik'] ?? 0 }} <span class="text-sm font-semibold text-[#6C7E75]">Akun</span>
-                    </div>
-                    <div class="text-xs text-[#6C7E75] font-medium mt-1">
-                        Koordinator ruang & pemohon
-                    </div>
+                <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
+                    {{ $roleCounts['dosen_tendik'] ?? 0 }} <span class="text-sm font-semibold text-[#6C7E75]">Akun</span>
                 </div>
             </div>
         </div>
@@ -256,14 +222,9 @@
                     <div class="w-8 h-8 rounded-xl bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center shrink-0">
                         <x-heroicon-o-user-group class="w-4 h-4" />
                     </div>
-                    <div>
-                        <h2 class="text-base font-bold text-[#0A0E2E]"
-                            x-text="editData ? (editData.status === 'pending' ? 'Tinjau & Setujui Akun' : 'Edit Data Pengguna') : 'Tambah Pengguna Baru'">
-                        </h2>
-                        <p class="text-xs text-[#6C7E75]"
-                            x-text="editData ? 'Perbarui profil, hak akses peran, dan status akun pengguna' : 'Daftarkan akun staf baru dan berikan hak akses operasional'">
-                        </p>
-                    </div>
+                    <h2 class="text-base font-bold text-[#0A0E2E]"
+                        x-text="editData ? (editData.status === 'pending' ? 'Tinjau & Setujui Akun' : 'Edit Data Pengguna') : 'Tambah Pengguna Baru'">
+                    </h2>
                 </div>
                 <button type="button" @click="modalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1 rounded-lg">
                     <x-heroicon-o-x-mark class="w-5 h-5" />

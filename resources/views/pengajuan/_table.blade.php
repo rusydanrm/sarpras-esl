@@ -74,19 +74,14 @@
                         <td>
                             @if ($p->status === 'Diajukan')
                                 <span class="badge-table warning">Diajukan</span>
-                                <span class="text-[10px] text-[#6C7E75] block mt-0.5">Menunggu Verifikasi Admin</span>
                             @elseif ($p->status === 'Diverifikasi')
                                 <span class="badge-table accent">Diverifikasi</span>
-                                <span class="text-[10px] text-[#6C7E75] block mt-0.5">Menunggu Pimpinan</span>
                             @elseif ($p->status === 'Disetujui')
                                 <span class="badge-table success">Disetujui</span>
-                                <span class="text-[10px] text-[#6C7E75] block mt-0.5">Siap Diproses</span>
                             @elseif ($p->status === 'Diproses')
                                 <span class="badge-table warning">Diproses</span>
-                                <span class="text-[10px] text-[#6C7E75] block mt-0.5">Dalam Pengerjaan</span>
                             @elseif ($p->status === 'Selesai')
                                 <span class="badge-table success">Selesai</span>
-                                <span class="text-[10px] text-[#6C7E75] block mt-0.5">Tuntas</span>
                             @elseif ($p->status === 'Ditolak')
                                 <span class="badge-table danger">Ditolak</span>
                                 @if ($p->catatan_verifikasi)

@@ -37,13 +37,6 @@
                                 </div>
                             </div>
                         </td>
-                                                NUP: {{ $b->nup }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
 
                         <!-- Merek & Tipe -->
                         <td>

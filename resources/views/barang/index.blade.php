@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Data Barang">
     <div x-data="{
         modalOpen: {{ $errors->any() ? 'true' : 'false' }},
         editData: null,
@@ -49,7 +49,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Data Barang</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Daftar seluruh inventaris sarana dan prasarana Departemen ESL</p>
             </div>
             
             <div class="flex items-center gap-3">
@@ -209,8 +208,6 @@
             @include('barang._table', ['barang' => $barang])
         </div>
 
-        <p class="text-xs text-[#9EA9B9] mt-3">Untuk menambah barang ke ruangan spesifik secara cepat, bisa juga dilakukan melalui halaman Inventaris Ruangan.</p>
-
         {{-- Modal Edit Barang ala Spark Admin --}}
         <x-ui.modal open="modalOpen" maxWidth="lg">
             <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[#E9EFEF]">
@@ -218,10 +215,7 @@
                     <div class="w-10 h-10 rounded-xl bg-[#0A0E2E]/5 border border-[#E9EFEF] flex items-center justify-center text-[#0A0E2E] shrink-0">
                         <x-heroicon-o-pencil-square class="w-5 h-5 text-[#0A0E2E]" />
                     </div>
-                    <div>
-                        <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Edit Data Barang</h2>
-                        <p class="text-xs text-[#6C7E75] mt-0.5">Perbarui spesifikasi, kondisi, atau nilai perolehan barang</p>
-                    </div>
+                    <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Edit Data Barang</h2>
                 </div>
                 <button type="button" @click="modalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1.5 rounded-lg hover:bg-[#F4F6F5] transition-colors cursor-pointer">
                     <x-heroicon-o-x-mark class="w-5 h-5" />
@@ -332,10 +326,7 @@
                     <div class="w-10 h-10 rounded-xl bg-[#0A0E2E] flex items-center justify-center text-[#ffa916] shrink-0 shadow-xs">
                         <x-heroicon-o-plus class="w-5 h-5 stroke-2" />
                     </div>
-                    <div>
-                        <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Tambah Barang Baru</h2>
-                        <p class="text-xs text-[#6C7E75] mt-0.5">Daftarkan inventaris baru ke sistem sarana prasarana</p>
-                    </div>
+                    <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Tambah Barang Baru</h2>
                 </div>
                 <button type="button" @click="tambahOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1.5 rounded-lg hover:bg-[#F4F6F5] transition-colors cursor-pointer">
                     <x-heroicon-o-x-mark class="w-5 h-5" />

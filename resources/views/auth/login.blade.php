@@ -1,4 +1,4 @@
-<x-guest-layout :show-header-logo="false">
+<x-guest-layout title="Masuk" :show-header-logo="false">
     <div class="mb-6 text-center">
         <!-- Logo Departemen ESL -->
         <div class="flex justify-center mb-5">

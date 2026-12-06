@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app title="Inventaris Ruangan">
     <div x-data="{
         modalOpen: {{ $errors->any() ? 'true' : 'false' }},
         editData: null,
@@ -40,7 +40,6 @@
                     </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Inventaris Ruangan</h1>
                 </div>
-                <p class="text-xs text-[#6C7E75] font-medium">Kelola daftar ruangan, denah lokasi gedung, dan koordinator ruangan Departemen ESL</p>
             </div>
 
             <div class="flex items-center gap-3">
@@ -130,10 +129,7 @@
                     <div class="w-10 h-10 rounded-xl bg-[#0A0E2E] flex items-center justify-center text-[#ffa916] shrink-0 shadow-xs">
                         <x-heroicon-o-home-modern class="w-5 h-5" />
                     </div>
-                    <div>
-                        <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight" x-text="editData ? 'Edit Data Ruangan' : 'Tambah Ruangan Baru'"></h2>
-                        <p class="text-xs text-[#6C7E75] mt-0.5" x-text="editData ? 'Perbarui informasi ruangan dan koordinator' : 'Daftarkan ruangan baru ke sistem inventaris'"></p>
-                    </div>
+                    <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight" x-text="editData ? 'Edit Data Ruangan' : 'Tambah Ruangan Baru'"></h2>
                 </div>
                 <button type="button" @click="modalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1.5 rounded-lg hover:bg-[#F4F6F5] transition-colors cursor-pointer">
                     <x-heroicon-o-x-mark class="w-5 h-5" />

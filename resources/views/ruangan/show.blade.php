@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app :title="$ruangan->nama_ruang">
     <div x-data="{
         modalOpen: {{ $errors->any() ? 'true' : 'false' }},
         editData: null,
@@ -128,13 +128,10 @@
                     </span>
                 </div>
                 <div>
-                    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <span class="badge-table success">{{ $ruangan->barang->sum('kondisi_baik') }} Baik</span>
                         <span class="badge-table warning">{{ $ruangan->barang->sum('kondisi_rusak_ringan') }} RR</span>
                         <span class="badge-table danger">{{ $ruangan->barang->sum('kondisi_rusak_berat') }} RB</span>
-                    </div>
-                    <div class="text-[11px] text-[#6C7E75]">
-                        Kondisi terkini seluruh unit barang
                     </div>
                 </div>
             </div>

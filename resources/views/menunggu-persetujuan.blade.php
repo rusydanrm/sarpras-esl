@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Menunggu Persetujuan">
     <div class="text-center">
         <!-- Status Icon ala Spark -->
         <div class="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-amber-600 mx-auto mb-4 relative shadow-2xs">

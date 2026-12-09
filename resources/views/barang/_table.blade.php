@@ -44,11 +44,18 @@
                         <td>
                             <div class="max-w-[210px] xl:max-w-[260px]">
                                 @if ($b->ruangan)
-                                    <a href="{{ route('ruangan.show', $b->ruangan) }}"
-                                        class="text-xs font-semibold text-[#0A0E2E] hover:text-[#120F8B] hover:underline block truncate"
-                                        title="{{ $b->ruangan->nama_ruang }}">
-                                        {{ $b->ruangan->nama_ruang }}
-                                    </a>
+                                    @if ($bolehEdit)
+                                        <a href="{{ route('ruangan.show', $b->ruangan) }}"
+                                            class="text-xs font-semibold text-[#0A0E2E] hover:text-[#120F8B] hover:underline block truncate"
+                                            title="{{ $b->ruangan->nama_ruang }}">
+                                            {{ $b->ruangan->nama_ruang }}
+                                        </a>
+                                    @else
+                                        <span class="text-xs font-semibold text-[#0A0E2E] block truncate"
+                                            title="{{ $b->ruangan->nama_ruang }}">
+                                            {{ $b->ruangan->nama_ruang }}
+                                        </span>
+                                    @endif
                                     <span class="text-[11px] text-[#6C7E75] block truncate">
                                         {{ $b->ruangan->gedung?->nama_gedung ?? '-' }}
                                     </span>

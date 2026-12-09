@@ -40,16 +40,9 @@
 
         <!-- Password -->
         <div>
-            <div class="flex items-center justify-between mb-1.5">
-                <label for="password" class="block text-xs font-bold text-[#0A0E2E]">
-                    Kata Sandi <span class="text-rose-500">*</span>
-                </label>
-                @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-xs text-[#120F8B] hover:text-[#ffa916] hover:underline font-semibold transition-colors">
-                        Lupa sandi?
-                    </a>
-                @endif
-            </div>
+            <label for="password" class="block text-xs font-bold text-[#0A0E2E] mb-1.5">
+                Kata Sandi <span class="text-rose-500">*</span>
+            </label>
             <div class="relative" x-data="{ show: false }">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6C7E75]">
                     <x-heroicon-o-lock-closed class="w-4 h-4" />
@@ -70,13 +63,20 @@
             @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="flex items-center pt-1">
-            <input id="remember_me" type="checkbox" name="remember"
-                class="w-4 h-4 rounded border-[#DEE2E7] text-[#ffa916] focus:ring-[#ffa916]/20 accent-[#ffa916] cursor-pointer">
-            <label for="remember_me" class="ms-2 text-xs text-[#6C7E75] font-medium cursor-pointer select-none hover:text-[#0A0E2E]">
-                Ingat saya di perangkat ini
-            </label>
+        <!-- Remember Me & Forgot Password -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center">
+                <input id="remember_me" type="checkbox" name="remember"
+                    class="w-4 h-4 rounded border-[#DEE2E7] text-[#ffa916] focus:ring-[#ffa916]/20 accent-[#ffa916] cursor-pointer">
+                <label for="remember_me" class="ms-2 text-xs text-[#6C7E75] font-medium cursor-pointer select-none hover:text-[#0A0E2E]">
+                    Ingat saya di perangkat ini
+                </label>
+            </div>
+            @if (Route::has('password.request'))
+                <a href="{{ route('password.request') }}" class="text-xs text-[#120F8B] hover:text-[#ffa916] hover:underline font-semibold transition-colors shrink-0">
+                    Lupa sandi?
+                </a>
+            @endif
         </div>
 
         <!-- Submit Button -->

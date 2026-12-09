@@ -33,7 +33,7 @@ return new class extends Migration
             $table->index('ruangan_id');
             $table->index('kondisi');
             $table->index('tahun_perolehan');
-            $table->index(['interval_pemeliharaan_bulan', 'tanggal_pemeliharaan_terakhir']);
+            $table->index(['interval_pemeliharaan_bulan', 'tanggal_pemeliharaan_terakhir'], 'idx_barang_jadwal_pemeliharaan');
         });
     }
 

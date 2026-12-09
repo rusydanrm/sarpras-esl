@@ -1,8 +1,30 @@
+@php
+    $modalTarget = old('_modal');
+    $bolehKelolaBarang = in_array(auth()->user()->role, ['admin', 'dosen_tendik']);
+    $oldEditBarang = ($errors->any() && $modalTarget === 'edit') ? [
+        'barang_id' => old('_edit_id'),
+        'kode_barang' => old('kode_barang'),
+        'nup' => old('nup'),
+        'nama_barang' => old('nama_barang'),
+        'merek_tipe' => old('merek_tipe'),
+        'jenis_id' => old('jenis_id'),
+        'tahun_perolehan' => old('tahun_perolehan'),
+        'masa_manfaat' => old('masa_manfaat'),
+        'kondisi_baik' => old('kondisi_baik', 0),
+        'kondisi_rusak_ringan' => old('kondisi_rusak_ringan', 0),
+        'kondisi_rusak_berat' => old('kondisi_rusak_berat', 0),
+        'satuan' => old('satuan'),
+        'harga_satuan' => old('harga_satuan'),
+        'sumber_dana' => old('sumber_dana'),
+        'interval_pemeliharaan_bulan' => old('interval_pemeliharaan_bulan'),
+        'keterangan' => old('keterangan'),
+    ] : null;
+@endphp
 <x-layouts.app title="Data Barang">
     <div x-data="{
-        modalOpen: {{ $errors->any() ? 'true' : 'false' }},
-        editData: null,
-        tambahOpen: false,
+        modalOpen: {{ $errors->any() && $modalTarget === 'edit' ? 'true' : 'false' }},
+        editData: {{ Illuminate\Support\Js::from($oldEditBarang) }},
+        tambahOpen: {{ $errors->any() && $modalTarget === 'tambah' ? 'true' : 'false' }},
         kategoriAktif: '{{ request('jenis_id', '') }}',
         jenisMasaPakaiMap: {{ Illuminate\Support\Js::from($jenisList->pluck('masa_pakai_tahun', 'jenis_id')) }},
         pilihKategori(id) {
@@ -225,29 +247,31 @@
             <form method="POST" :action="editData ? `/barang/${editData.barang_id}` : ''">
                 @csrf
                 <input type="hidden" name="_method" value="PUT">
+                <input type="hidden" name="_modal" value="edit">
+                <input type="hidden" name="_edit_id" :value="editData?.barang_id ?? ''">
                 <div class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Kode Barang" name="kode_barang" x-bind:value="editData?.kode_barang" placeholder="Contoh: 3.05.01.04.001" />
-                        <x-ui.input label="NUP" name="nup" x-bind:value="editData?.nup" placeholder="Nomor Urut Pendaftaran" />
+                        <x-ui.input label="Kode Barang" name="kode_barang" x-bind:value="editData?.kode_barang ?? ''" placeholder="Contoh: 3.05.01.04.001" />
+                        <x-ui.input label="NUP" name="nup" x-bind:value="editData?.nup ?? ''" placeholder="Nomor Urut Pendaftaran" />
                     </div>
 
-                    <x-ui.input label="Nama Barang" name="nama_barang" x-bind:value="editData?.nama_barang" required placeholder="Nama lengkap inventaris" />
+                    <x-ui.input label="Nama Barang" name="nama_barang" x-bind:value="editData?.nama_barang ?? ''" required placeholder="Nama lengkap inventaris" />
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Merek / Tipe" name="merek_tipe" x-bind:value="editData?.merek_tipe" placeholder="Contoh: Asus Vivobook / Daikin 1PK" />
-                        <x-ui.select label="Kategori / Jenis" name="jenis_id" x-on:change="if (editData) editData.jenis_id = $event.target.value">
+                        <x-ui.input label="Merek / Tipe" name="merek_tipe" x-bind:value="editData?.merek_tipe ?? ''" placeholder="Contoh: Asus Vivobook / Daikin 1PK" />
+                        <x-ui.select label="Kategori / Jenis" name="jenis_id" x-bind:value="editData?.jenis_id ?? ''" x-on:change="if (editData) editData.jenis_id = $event.target.value">
                             <option value="">- Pilih Kategori -</option>
                             @foreach ($jenisList as $j)
-                                <option value="{{ $j->jenis_id }}" x-bind:selected="editData && editData.jenis_id == {{ $j->jenis_id }}">{{ $j->nama_jenis }}</option>
+                                <option value="{{ $j->jenis_id }}">{{ $j->nama_jenis }}</option>
                             @endforeach
                         </x-ui.select>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.select label="Tahun Perolehan" name="tahun_perolehan">
+                        <x-ui.select label="Tahun Perolehan" name="tahun_perolehan" x-bind:value="editData?.tahun_perolehan ?? ''">
                             <option value="">- Pilih Tahun -</option>
                             @for ($y = date('Y'); $y >= 1990; $y--)
-                                <option value="{{ $y }}" x-bind:selected="editData && editData.tahun_perolehan == {{ $y }}">{{ $y }}</option>
+                                <option value="{{ $y }}">{{ $y }}</option>
                             @endfor
                         </x-ui.select>
                         <div>
@@ -289,14 +313,14 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Satuan" name="satuan" x-bind:value="editData?.satuan" placeholder="unit / buah / set" />
-                        <x-ui.input label="Harga Satuan (Rp)" type="number" name="harga_satuan" x-bind:value="editData?.harga_satuan" required />
+                        <x-ui.input label="Satuan" name="satuan" x-bind:value="editData?.satuan ?? ''" placeholder="unit / buah / set" />
+                        <x-ui.input label="Harga Satuan (Rp)" type="number" name="harga_satuan" x-bind:value="editData?.harga_satuan ?? 0" required />
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Sumber Dana" name="sumber_dana" x-bind:value="editData?.sumber_dana" placeholder="BOPTN / RKAT / Hibah" />
+                        <x-ui.input label="Sumber Dana" name="sumber_dana" x-bind:value="editData?.sumber_dana ?? ''" placeholder="BOPTN / RKAT / Hibah" />
                         <x-ui.input label="Jadwal Servis (bulan)" type="number" name="interval_pemeliharaan_bulan"
-                            x-bind:value="editData?.interval_pemeliharaan_bulan"
+                            x-bind:value="editData?.interval_pemeliharaan_bulan ?? ''"
                             placeholder="Contoh: 3 untuk AC tiap 3 bln" />
                     </div>
 
@@ -304,7 +328,7 @@
                         <label class="text-xs font-semibold text-[#495465] block mb-1.5">Keterangan Tambahan</label>
                         <textarea name="keterangan" rows="2" 
                             class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" 
-                            x-text="editData?.keterangan"
+                            x-bind:value="editData?.keterangan ?? ''"
                             placeholder="Catatan khusus atau spesifikasi teknis barang..."></textarea>
                     </div>
                 </div>
@@ -320,6 +344,8 @@
         </x-ui.modal>
 
         {{-- Modal Tambah Barang ala Spark Admin --}}
+        @if ($bolehKelolaBarang)
+        @php $isTambahOld = $modalTarget === 'tambah'; @endphp
         <x-ui.modal open="tambahOpen" maxWidth="lg">
             <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[#E9EFEF]">
                 <div class="flex items-center gap-3">
@@ -333,25 +359,32 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ route('barang.store-global') }}" x-data="{ baik: 1, rr: 0, rb: 0, jenisId: '' }">
+            <form method="POST" action="{{ route('barang.store-global') }}"
+                x-data="{
+                    baik: {{ (int) ($isTambahOld ? old('kondisi_baik', 1) : 1) }},
+                    rr: {{ (int) ($isTambahOld ? old('kondisi_rusak_ringan', 0) : 0) }},
+                    rb: {{ (int) ($isTambahOld ? old('kondisi_rusak_berat', 0) : 0) }},
+                    jenisId: '{{ $isTambahOld ? old('jenis_id', '') : '' }}'
+                }">
                 @csrf
+                <input type="hidden" name="_modal" value="tambah">
                 <div class="space-y-4">
                     <x-ui.select label="Penempatan Ruangan" name="ruangan_id" required>
                         <option value="">- Pilih Ruangan Tujuan -</option>
                         @foreach ($ruanganList as $r)
-                            <option value="{{ $r->ruangan_id }}">{{ $r->nama_ruang }} ({{ $r->gedung->nama_gedung }})</option>
+                            <option value="{{ $r->ruangan_id }}" @selected($isTambahOld && old('ruangan_id') == $r->ruangan_id)>{{ $r->nama_ruang }} ({{ $r->gedung->nama_gedung }})</option>
                         @endforeach
                     </x-ui.select>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Kode Barang" name="kode_barang" placeholder="Contoh: 3.05.01.04.001" />
-                        <x-ui.input label="NUP" name="nup" placeholder="Nomor Urut Pendaftaran" />
+                        <x-ui.input label="Kode Barang" name="kode_barang" value="{{ $isTambahOld ? old('kode_barang') : '' }}" placeholder="Contoh: 3.05.01.04.001" />
+                        <x-ui.input label="NUP" name="nup" value="{{ $isTambahOld ? old('nup') : '' }}" placeholder="Nomor Urut Pendaftaran" />
                     </div>
 
-                    <x-ui.input label="Nama Barang" name="nama_barang" required placeholder="Nama lengkap barang inventaris" />
+                    <x-ui.input label="Nama Barang" name="nama_barang" value="{{ $isTambahOld ? old('nama_barang') : '' }}" required placeholder="Nama lengkap barang inventaris" />
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Merek / Tipe" name="merek_tipe" placeholder="Contoh: Asus Vivobook / Daikin 1PK" />
+                        <x-ui.input label="Merek / Tipe" name="merek_tipe" value="{{ $isTambahOld ? old('merek_tipe') : '' }}" placeholder="Contoh: Asus Vivobook / Daikin 1PK" />
                         <x-ui.select label="Kategori / Jenis" name="jenis_id" x-model="jenisId">
                             <option value="">- Pilih Kategori -</option>
                             @foreach ($jenisList as $j)
@@ -364,11 +397,12 @@
                         <x-ui.select label="Tahun Perolehan" name="tahun_perolehan">
                             <option value="">- Pilih Tahun -</option>
                             @for ($y = date('Y'); $y >= 1990; $y--)
-                                <option value="{{ $y }}">{{ $y }}</option>
+                                <option value="{{ $y }}" @selected($isTambahOld && old('tahun_perolehan') == $y)>{{ $y }}</option>
                             @endfor
                         </x-ui.select>
                         <div>
                             <x-ui.input label="Masa Manfaat Khusus (Thn)" type="number" name="masa_manfaat" min="1" max="50"
+                                value="{{ $isTambahOld ? old('masa_manfaat') : '' }}"
                                 x-bind:placeholder="'Otomatis: ' + (jenisMasaPakaiMap[jenisId] ?? 5) + ' thn'" />
                             <p class="text-[10px] text-[#9EA9B9] mt-1">Kosongkan agar otomatis ikut kategori/default (5 thn).</p>
                         </div>
@@ -402,13 +436,14 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Satuan" name="satuan" placeholder="unit / buah / set" />
-                        <x-ui.input label="Harga Satuan (Rp)" type="number" name="harga_satuan" value="0" required />
+                        <x-ui.input label="Satuan" name="satuan" value="{{ $isTambahOld ? old('satuan') : '' }}" placeholder="unit / buah / set" />
+                        <x-ui.input label="Harga Satuan (Rp)" type="number" name="harga_satuan" value="{{ $isTambahOld ? old('harga_satuan', 0) : 0 }}" required />
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Sumber Dana" name="sumber_dana" placeholder="BOPTN / RKAT / Hibah" />
+                        <x-ui.input label="Sumber Dana" name="sumber_dana" value="{{ $isTambahOld ? old('sumber_dana') : '' }}" placeholder="BOPTN / RKAT / Hibah" />
                         <x-ui.input label="Jadwal Servis (bulan)" type="number" name="interval_pemeliharaan_bulan"
+                            value="{{ $isTambahOld ? old('interval_pemeliharaan_bulan') : '' }}"
                             placeholder="Contoh: 3 untuk AC tiap 3 bln" />
                     </div>
 
@@ -416,7 +451,7 @@
                         <label class="text-xs font-semibold text-[#495465] block mb-1.5">Keterangan Tambahan</label>
                         <textarea name="keterangan" rows="2" 
                             class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" 
-                            placeholder="Catatan khusus atau rincian spesifikasi barang..."></textarea>
+                            placeholder="Catatan khusus atau rincian spesifikasi barang...">{{ $isTambahOld ? old('keterangan') : '' }}</textarea>
                     </div>
                 </div>
 
@@ -429,5 +464,6 @@
                 </div>
             </form>
         </x-ui.modal>
+        @endif
     </div>
 </x-layouts.app>

@@ -6,6 +6,8 @@ use App\Models\Peminjaman;
 use App\Models\Ruangan;
 use App\Models\Barang;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PeminjamanController extends Controller
 {
@@ -23,7 +25,7 @@ class PeminjamanController extends Controller
         }
 
         $statusCounts = (clone $baseQuery)
-            ->select('status', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->select('status', DB::raw('count(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status')
             ->toArray();
@@ -47,8 +49,9 @@ class PeminjamanController extends Controller
         }
 
         $peminjaman = $query->orderByDesc('tanggal_mulai')->paginate(10)->withQueryString();
-        $ruanganList = Ruangan::with('gedung')->orderBy('nama_ruang')->get();
-        $barangList = Barang::with('ruangan')->orderBy('nama_barang')->get();
+        $isPimpinan = auth()->user()->role === 'pimpinan';
+        $ruanganList = $isPimpinan ? collect() : Ruangan::with('gedung')->orderBy('nama_ruang')->get();
+        $barangList = $isPimpinan ? collect() : Barang::with('ruangan')->orderBy('nama_barang')->get();
 
         if ($request->ajax()) {
             return view('peminjaman._table', compact('peminjaman'));
@@ -59,37 +62,40 @@ class PeminjamanController extends Controller
 
     public function store(Request $request)
     {
+        if (auth()->user()->role === 'pimpinan') {
+            abort(403, 'Pimpinan hanya berwenang menyetujui atau menolak peminjaman.');
+        }
+
         $validated = $request->validate([
             'jenis_peminjaman' => 'required|in:Ruangan,Barang',
-            'ruangan_id' => 'nullable|exists:ruangan,ruangan_id',
-            'barang_id' => 'nullable|exists:barang,barang_id',
+            'ruangan_id' => [
+                Rule::requiredIf(fn () => $request->input('jenis_peminjaman') === 'Ruangan'),
+                'nullable',
+                'exists:ruangan,ruangan_id',
+            ],
+            'barang_id' => [
+                Rule::requiredIf(fn () => $request->input('jenis_peminjaman') === 'Barang'),
+                'nullable',
+                'exists:barang,barang_id',
+            ],
             'tanggal_mulai' => 'required|date|after_or_equal:now',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
             'keterangan' => 'required|string|max:500',
         ]);
 
         if ($validated['jenis_peminjaman'] === 'Ruangan') {
-            $request->validate(['ruangan_id' => 'required|exists:ruangan,ruangan_id']);
             $validated['barang_id'] = null;
         } else {
-            $request->validate(['barang_id' => 'required|exists:barang,barang_id']);
             $validated['ruangan_id'] = null;
         }
 
-        $kolomCek = $validated['jenis_peminjaman'] === 'Ruangan' ? 'ruangan_id' : 'barang_id';
-        $idCek = $validated['jenis_peminjaman'] === 'Ruangan' ? $validated['ruangan_id'] : $validated['barang_id'];
-
-        $bentrok = Peminjaman::where($kolomCek, $idCek)
-            ->where('status', 'Disetujui')
-            ->where(function ($q) use ($validated) {
-                $q->whereBetween('tanggal_mulai', [$validated['tanggal_mulai'], $validated['tanggal_selesai']])
-                    ->orWhereBetween('tanggal_selesai', [$validated['tanggal_mulai'], $validated['tanggal_selesai']])
-                    ->orWhere(function ($q2) use ($validated) {
-                        $q2->where('tanggal_mulai', '<=', $validated['tanggal_mulai'])
-                            ->where('tanggal_selesai', '>=', $validated['tanggal_selesai']);
-                    });
-            })
-            ->exists();
+        $bentrok = $this->adaBentrok(
+            $validated['jenis_peminjaman'],
+            $validated['ruangan_id'],
+            $validated['barang_id'],
+            $validated['tanggal_mulai'],
+            $validated['tanggal_selesai']
+        );
 
         if ($bentrok) {
             $label = $validated['jenis_peminjaman'] === 'Ruangan' ? 'Ruangan' : 'Barang';
@@ -104,11 +110,64 @@ class PeminjamanController extends Controller
     public function setujui(Peminjaman $peminjaman)
     {
         $this->authorizeRole(['pimpinan', 'admin'], 'Hanya Pimpinan/Admin yang dapat menyetujui peminjaman.');
-        $this->authorizeStatus($peminjaman, 'Diajukan');
 
-        $peminjaman->update(['status' => 'Disetujui']);
+        $hasil = DB::transaction(function () use ($peminjaman) {
+            $locked = Peminjaman::where('peminjaman_id', $peminjaman->peminjaman_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->authorizeStatus($locked, 'Diajukan');
+
+            $bentrok = $this->adaBentrok(
+                $locked->jenis_peminjaman,
+                $locked->ruangan_id,
+                $locked->barang_id,
+                $locked->tanggal_mulai,
+                $locked->tanggal_selesai,
+                $locked->peminjaman_id,
+                lockRows: true
+            );
+
+            if ($bentrok) {
+                return false;
+            }
+
+            $locked->update(['status' => 'Disetujui']);
+            return true;
+        });
+
+        if (! $hasil) {
+            return back()->withErrors([
+                'umum' => 'Tidak dapat disetujui: jadwal peminjaman bentrok dengan peminjaman lain yang sudah disetujui.',
+            ]);
+        }
 
         return back()->with('success', 'Peminjaman telah disetujui.');
+    }
+
+    private function adaBentrok(
+        string $jenis,
+        ?int $ruanganId,
+        ?int $barangId,
+        $mulai,
+        $selesai,
+        ?int $kecualiId = null,
+        bool $lockRows = false
+    ): bool {
+        $kolomCek = $jenis === 'Ruangan' ? 'ruangan_id' : 'barang_id';
+        $idCek = $jenis === 'Ruangan' ? $ruanganId : $barangId;
+
+        $query = Peminjaman::where($kolomCek, $idCek)
+            ->where('status', 'Disetujui')
+            ->when($kecualiId, fn ($q) => $q->where('peminjaman_id', '!=', $kecualiId))
+            ->where('tanggal_mulai', '<', $selesai)
+            ->where('tanggal_selesai', '>', $mulai);
+
+        if ($lockRows) {
+            $query->lockForUpdate();
+        }
+
+        return $query->exists();
     }
 
     public function tolak(Request $request, Peminjaman $peminjaman)

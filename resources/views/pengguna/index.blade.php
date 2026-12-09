@@ -1,14 +1,35 @@
+@php
+    $modalTarget = old('_modal');
+    $oldEditUser = ($errors->any() && $modalTarget === 'edit') ? [
+        'user_id' => old('_edit_id'),
+        'nama' => old('nama'),
+        'email' => old('email'),
+        'role' => old('role'),
+        'status' => old('status', 'aktif'),
+    ] : null;
+    $oldTambahUser = ($errors->any() && $modalTarget === 'tambah') ? [
+        'nama' => old('nama'),
+        'email' => old('email'),
+        'role' => old('role'),
+    ] : [];
+@endphp
 <x-layouts.app title="Kelola Pengguna">
     <div x-data="{
-        modalOpen: {{ $errors->any() ? 'true' : 'false' }},
-        editData: null,
+        modalOpen: {{ $errors->any() && in_array($modalTarget, ['tambah', 'edit']) ? 'true' : 'false' }},
+        editData: {{ Illuminate\Support\Js::from($oldEditUser) }},
+        fallback: {{ Illuminate\Support\Js::from($oldTambahUser) }},
         editUser(user) {
             this.editData = user;
             this.modalOpen = true;
         },
         tambahUser() {
             this.editData = null;
+            this.fallback = {};
             this.modalOpen = true;
+        },
+        pilihStatus(status) {
+            document.getElementById('selectStatus').value = status;
+            this.terapkanFilter();
         },
         async terapkanFilter() {
             const form = document.getElementById('filterForm');
@@ -233,6 +254,8 @@
 
             <form method="POST" :action="editData ? `/pengguna/${editData.user_id}` : '{{ route('pengguna.store') }}'">
                 @csrf
+                <input type="hidden" name="_modal" :value="editData ? 'edit' : 'tambah'">
+                <input type="hidden" name="_edit_id" :value="editData?.user_id ?? ''">
                 <template x-if="editData"><input type="hidden" name="_method" value="PUT"></template>
 
                 <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
@@ -244,12 +267,12 @@
                         </h3>
 
                         <div>
-                            <x-ui.input label="Nama Lengkap" name="nama" x-bind:value="editData?.nama"
+                            <x-ui.input label="Nama Lengkap" name="nama" x-bind:value="editData ? (editData.nama ?? '') : (fallback.nama ?? '')"
                                 placeholder="Masukkan nama lengkap beserta gelar..." required />
                         </div>
 
                         <div>
-                            <x-ui.input label="Alamat Email" type="email" name="email" x-bind:value="editData?.email"
+                            <x-ui.input label="Alamat Email" type="email" name="email" x-bind:value="editData ? (editData.email ?? '') : (fallback.email ?? '')"
                                 placeholder="nama@apps.ipb.ac.id" required />
                         </div>
 
@@ -270,18 +293,19 @@
                         </h3>
 
                         <div>
-                            <x-ui.select label="Hak Akses (Role)" name="role" required>
+                            <x-ui.select label="Hak Akses (Role)" name="role"
+                                x-bind:value="editData ? (editData.role ?? '') : (fallback.role ?? '')" required>
                                 <option value="">- Pilih Role Sistem -</option>
-                                <option value="admin" x-bind:selected="editData && editData.role === 'admin'">
+                                <option value="admin">
                                     Admin (Akses Penuh Seluruh Modul)
                                 </option>
-                                <option value="dosen_tendik" x-bind:selected="editData && editData.role === 'dosen_tendik'">
+                                <option value="dosen_tendik">
                                     Dosen / Tendik (Koordinator Ruangan & Pemohon)
                                 </option>
-                                <option value="teknisi" x-bind:selected="editData && editData.role === 'teknisi'">
+                                <option value="teknisi">
                                     Teknisi (Catat Servis & Pemeliharaan)
                                 </option>
-                                <option value="pimpinan" x-bind:selected="editData && editData.role === 'pimpinan'">
+                                <option value="pimpinan">
                                     Pimpinan (Persetujuan Tahap-2 & Monitoring)
                                 </option>
                             </x-ui.select>
@@ -289,14 +313,15 @@
 
                         <template x-if="editData">
                             <div>
-                                <x-ui.select label="Status Akun" name="status" required>
-                                    <option value="pending" x-bind:selected="editData && editData.status === 'pending'">
+                                <x-ui.select label="Status Akun" name="status"
+                                    x-bind:value="editData?.status ?? 'aktif'" required>
+                                    <option value="pending">
                                         Pending (Menunggu Persetujuan)
                                     </option>
-                                    <option value="aktif" x-bind:selected="editData && editData.status === 'aktif'">
+                                    <option value="aktif">
                                         Aktif (Bisa Login & Mengakses Sistem)
                                     </option>
-                                    <option value="nonaktif" x-bind:selected="editData && editData.status === 'nonaktif'">
+                                    <option value="nonaktif">
                                         Nonaktif (Akses Login Ditangguhkan)
                                     </option>
                                 </x-ui.select>

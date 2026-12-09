@@ -1,11 +1,15 @@
+@php
+    $modalTarget = old('_modal');
+    $bolehAjukan = auth()->user()->role !== 'pimpinan';
+@endphp
 <x-layouts.app title="Pengajuan Sarpras">
     <div x-data="{
-        modalOpen: {{ $errors->any() ? 'true' : 'false' }},
+        modalOpen: {{ $errors->any() && $modalTarget === 'ajukan' ? 'true' : 'false' }},
         detailOpen: false,
-        tolakModalOpen: false,
-        tolakPengajuanId: null,
+        tolakModalOpen: {{ $errors->any() && $modalTarget === 'tolak' ? 'true' : 'false' }},
+        tolakPengajuanId: {{ Illuminate\Support\Js::from($modalTarget === 'tolak' ? old('_tolak_id') : null) }},
         selectedPengajuan: null,
-        jenis: '',
+        jenis: {{ Illuminate\Support\Js::from($modalTarget === 'ajukan' ? old('jenis_pengajuan', '') : '') }},
         async terapkanFilter() {
             const form = document.getElementById('filterForm');
             const params = new URLSearchParams(new FormData(form)).toString();
@@ -59,11 +63,13 @@
                     <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
                     <span>Total: <strong class="text-[#0A0E2E] font-bold">{{ $totalSemua }}</strong> Pengajuan</span>
                 </div>
-                <button type="button" @click="modalOpen = true"
-                    class="px-4 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
-                    <x-heroicon-o-plus class="w-4 h-4 stroke-2" />
-                    <span>Ajukan Baru</span>
-                </button>
+                @if ($bolehAjukan)
+                    <button type="button" @click="modalOpen = true"
+                        class="px-4 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
+                        <x-heroicon-o-plus class="w-4 h-4 stroke-2" />
+                        <span>Ajukan Baru</span>
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -137,6 +143,7 @@
         </div>
 
         {{-- Modal Ajukan Baru ala Spark Admin --}}
+        @if ($bolehAjukan)
         <x-ui.modal open="modalOpen" maxWidth="lg">
             <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[#E9EFEF]">
                 <div class="flex items-center gap-3">
@@ -152,6 +159,7 @@
 
             <form method="POST" action="{{ route('pengajuan.store') }}">
                 @csrf
+                <input type="hidden" name="_modal" value="ajukan">
                 <div class="space-y-4">
                     <x-ui.select label="Jenis Pengajuan" name="jenis_pengajuan" x-model="jenis" required>
                         <option value="">- Pilih Jenis Pengajuan -</option>
@@ -165,7 +173,7 @@
                         <x-ui.select label="Barang Terkait" name="barang_id">
                             <option value="">- Pilih Barang yang Diajukan -</option>
                             @foreach ($barangList as $b)
-                                <option value="{{ $b->barang_id }}">
+                                <option value="{{ $b->barang_id }}" @selected($modalTarget === 'ajukan' && old('barang_id') == $b->barang_id)>
                                     {{ $b->nama_barang }} ({{ $b->ruangan?->nama_ruang ?? 'Tanpa Ruangan' }}) - {{ $b->kode_barang ?? 'No Code' }}
                                 </option>
                             @endforeach
@@ -178,7 +186,7 @@
                         </label>
                         <textarea name="deskripsi" required rows="4"
                             class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium"
-                            placeholder="Jelaskan secara detail spesifikasi kebutuhan pengadaan, gejala kerusakan barang, atau alasan permohonan..."></textarea>
+                            placeholder="Jelaskan secara detail spesifikasi kebutuhan pengadaan, gejala kerusakan barang, atau alasan permohonan...">{{ $modalTarget === 'ajukan' ? old('deskripsi') : '' }}</textarea>
                     </div>
                 </div>
 
@@ -191,6 +199,7 @@
                 </div>
             </form>
         </x-ui.modal>
+        @endif
 
         {{-- Modal Detail Pengajuan & Riwayat Alur --}}
         <x-ui.modal open="detailOpen" maxWidth="lg">
@@ -304,11 +313,13 @@
             <form method="POST" :action="'/pengajuan/' + tolakPengajuanId + '/tolak'">
                 @csrf
                 @method('PATCH')
+                <input type="hidden" name="_modal" value="tolak">
+                <input type="hidden" name="_tolak_id" :value="tolakPengajuanId ?? ''">
                 <div class="mb-4">
                     <label class="text-xs font-semibold text-[#495465] block mb-1.5">Alasan Penolakan <span class="text-rose-500 font-bold">*</span></label>
                     <textarea name="catatan_verifikasi" required rows="3"
                         class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 font-medium"
-                        placeholder="Tuliskan alasan pengajuan ini tidak dapat disetujui..."></textarea>
+                        placeholder="Tuliskan alasan pengajuan ini tidak dapat disetujui...">{{ $modalTarget === 'tolak' ? old('catatan_verifikasi') : '' }}</textarea>
                 </div>
                 <div class="flex justify-end gap-2.5">
                     <x-ui.button type="button" variant="outline" size="sm" @click="tolakModalOpen = false">Batal</x-ui.button>

@@ -21,6 +21,12 @@ class Peminjaman extends Model
         'keterangan',
     ];
 
+    protected $appends = [
+        'nama_objek',
+        'tanggal_mulai_teks',
+        'tanggal_selesai_teks',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -50,5 +56,15 @@ class Peminjaman extends Model
         return $this->jenis_peminjaman === 'Ruangan'
             ? ($this->ruangan->nama_ruang ?? '-')
             : ($this->barang->nama_barang ?? '-');
+    }
+
+    public function getTanggalMulaiTeksAttribute(): string
+    {
+        return $this->tanggal_mulai?->format('d M Y, H:i') ?? '-';
+    }
+
+    public function getTanggalSelesaiTeksAttribute(): string
+    {
+        return $this->tanggal_selesai?->format('d M Y, H:i') ?? '-';
     }
 }

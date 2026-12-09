@@ -57,9 +57,17 @@
                                             </span>
                                         @endif
                                     @elseif ($p->ruangan)
-                                        <a href="{{ route('ruangan.show', $p->ruangan) }}" class="hover:text-[#120F8B] hover:underline">
-                                            {{ $p->ruangan->nama_ruang }}
-                                        </a>
+                                        @php
+                                            $bolehBukaRuang = auth()->user()->role === 'admin'
+                                                || (auth()->user()->role === 'dosen_tendik' && $p->ruangan->dikoordinasiOleh(auth()->id()));
+                                        @endphp
+                                        @if ($bolehBukaRuang)
+                                            <a href="{{ route('ruangan.show', $p->ruangan) }}" class="hover:text-[#120F8B] hover:underline">
+                                                {{ $p->ruangan->nama_ruang }}
+                                            </a>
+                                        @else
+                                            <span>{{ $p->ruangan->nama_ruang }}</span>
+                                        @endif
                                     @else
                                         <span class="text-[#6C7E75] italic">Usulan Pengadaan</span>
                                     @endif

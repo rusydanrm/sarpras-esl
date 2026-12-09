@@ -1,6 +1,6 @@
 <x-layouts.app title="Maintenance & Repair">
     <div x-data="{
-        catatModalOpen: {{ $errors->any() ? 'true' : 'false' }},
+        catatModalOpen: {{ $errors->any() && old('_modal') === 'catat_servis' ? 'true' : 'false' }},
         bukaCatatServis(barangId = null) {
             this.catatModalOpen = true;
             if (barangId) {
@@ -274,6 +274,7 @@
 
             <form method="POST" action="{{ route('pemeliharaan.store') }}">
                 @csrf
+                <input type="hidden" name="_modal" value="catat_servis">
                 <div class="space-y-4">
                     @if (isset($pengajuanSelesai) && $pengajuanSelesai->count())
                         <div class="p-3 bg-[#F8FAF9] border border-[#E9EFEF] rounded-xl">

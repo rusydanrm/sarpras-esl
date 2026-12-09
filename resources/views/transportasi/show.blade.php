@@ -1,7 +1,8 @@
+@php $modalTarget = old('_modal'); @endphp
 <x-layouts.app :title="$kendaraan->nama_kendaraan">
     <div x-data="{
-        servisModalOpen: {{ $errors->hasAny(['tanggal_servis', 'jenis_servis', 'biaya']) ? 'true' : 'false' }},
-        editModalOpen: {{ $errors->hasAny(['nama_kendaraan', 'plat_nomor', 'jenis_kendaraan', 'interval_servis_bulan']) ? 'true' : 'false' }},
+        servisModalOpen: {{ $errors->any() && ($modalTarget === 'catat_servis' || (!$modalTarget && $errors->hasAny(['tanggal_servis', 'jenis_servis', 'biaya']))) ? 'true' : 'false' }},
+        editModalOpen: {{ $errors->any() && ($modalTarget === 'edit_kendaraan' || (!$modalTarget && $errors->hasAny(['nama_kendaraan', 'plat_nomor', 'jenis_kendaraan', 'interval_servis_bulan']))) ? 'true' : 'false' }},
         editData: {{ Illuminate\Support\Js::from($kendaraan) }}
     }">
         <!-- Breadcrumb Kembali ala Spark -->
@@ -436,6 +437,7 @@
 
             <form method="POST" action="{{ route('transportasi.servis', $kendaraan->kendaraan_id) }}">
                 @csrf
+                <input type="hidden" name="_modal" value="catat_servis">
                 <div class="space-y-3.5">
                     <div>
                         <x-ui.input type="date" label="Tanggal Servis" name="tanggal_servis" value="{{ date('Y-m-d') }}" required />
@@ -503,6 +505,7 @@
             <form method="POST" enctype="multipart/form-data" action="{{ route('transportasi.update', $kendaraan->kendaraan_id) }}">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="_modal" value="edit_kendaraan">
 
                 <div class="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
                     <!-- Section 1: Identitas Kendaraan -->
@@ -594,7 +597,7 @@
 
                             <div>
                                 <x-ui.input type="number" label="Masa Manfaat (Tahun)" name="masa_manfaat"
-                                    value="{{ $kendaraan->masa_manfaat ?: 7 }}" min="1" max="50" />
+                                    value="{{ $kendaraan->masa_manfaat ?: 7 }}" min="1" max="30" />
                             </div>
                         </div>
                     </div>

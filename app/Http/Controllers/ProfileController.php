@@ -45,15 +45,25 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
+            abort(403, 'Akun Admin utama tidak dapat dihapus secara mandiri.');
+        }
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        try {
+            $user->delete();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->withErrors([
+                'password' => 'Akun tidak dapat dihapus karena masih tertaut dengan riwayat pengajuan, peminjaman, atau impor. Hubungi Admin untuk menonaktifkan akun.',
+            ], 'userDeletion');
+        }
 
         Auth::logout();
-
-        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

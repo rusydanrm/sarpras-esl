@@ -64,7 +64,11 @@ class BarangController extends Controller
 
         $gedungList = Gedung::orderBy('nama_gedung')->get();
         $jenisList = JenisBarang::orderBy('nama_jenis')->get();
-        $ruanganList = Ruangan::with('gedung')->orderBy('nama_ruang')->get();
+        $ruanganQuery = Ruangan::with('gedung')->orderBy('nama_ruang');
+        if (auth()->user()->role === 'dosen_tendik') {
+            $ruanganQuery->whereHas('koordinator', fn($q) => $q->where('users.user_id', auth()->id()));
+        }
+        $ruanganList = $ruanganQuery->get();
 
         $totalSemuaBarang = Barang::sum('jumlah');
         $kategoriTabs = JenisBarang::select(
@@ -119,7 +123,10 @@ class BarangController extends Controller
     {
         $this->authorizeEdit($barang->ruangan);
 
-        $validated = $this->validateBarangPayload($request);
+        $validated = $this->validateBarangPayload(
+            $request,
+            butuhRuangan: auth()->user()->role === 'admin' && $request->has('ruangan_id')
+        );
         $barang->update($validated);
 
         return back()->with('success', 'Barang berhasil diperbarui.');
@@ -167,7 +174,11 @@ class BarangController extends Controller
 
         $barang->delete();
 
-        return redirect()->route('ruangan.show', $ruangan)->with('success', 'Barang berhasil dihapus.');
+        $tujuan = str_contains(url()->previous(), '/ruangan/')
+            ? route('ruangan.show', $ruangan)
+            : route('barang.index');
+
+        return redirect($tujuan)->with('success', 'Barang berhasil dihapus.');
     }
 
     private function authorizeEdit(Ruangan $ruangan): void

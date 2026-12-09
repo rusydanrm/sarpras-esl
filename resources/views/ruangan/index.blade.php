@@ -1,7 +1,26 @@
+@php
+    $modalTarget = old('_modal');
+    $oldRuanganPayload = fn () => [
+        'ruangan_id' => old('_edit_id'),
+        'gedung_id' => old('gedung_id'),
+        'kode_ruang' => old('kode_ruang'),
+        'nama_ruang' => old('nama_ruang'),
+        'wing' => old('wing'),
+        'lantai' => old('lantai', 1),
+        'lokasi' => old('lokasi'),
+        'panjang_m' => old('panjang_m', 0),
+        'lebar_m' => old('lebar_m', 0),
+        'koordinator_ids' => array_map('intval', old('koordinator_id', [])),
+        'keterangan' => old('keterangan'),
+    ];
+    $oldEditRuangan = ($errors->any() && $modalTarget === 'edit') ? $oldRuanganPayload() : null;
+    $oldTambahRuangan = ($errors->any() && $modalTarget === 'tambah') ? $oldRuanganPayload() : [];
+@endphp
 <x-layouts.app title="Inventaris Ruangan">
     <div x-data="{
-        modalOpen: {{ $errors->any() ? 'true' : 'false' }},
-        editData: null,
+        modalOpen: {{ $errors->any() && in_array($modalTarget, ['tambah', 'edit']) ? 'true' : 'false' }},
+        editData: {{ Illuminate\Support\Js::from($oldEditRuangan) }},
+        fallback: {{ Illuminate\Support\Js::from($oldTambahRuangan) }},
         async terapkanFilter() {
             const form = document.getElementById('filterForm');
             const params = new URLSearchParams(new FormData(form)).toString();
@@ -48,7 +67,7 @@
                     <span>Total: <strong class="text-[#0A0E2E] font-bold">{{ $ruangan->total() }}</strong> Ruangan</span>
                 </div>
                 @if (auth()->user()->role === 'admin')
-                    <button type="button" @click="modalOpen = true; editData = null"
+                    <button type="button" @click="modalOpen = true; editData = null; fallback = {}"
                         class="px-4 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
                         <x-heroicon-o-plus class="w-4 h-4 stroke-2" />
                         <span>Tambah Ruangan</span>
@@ -138,40 +157,44 @@
 
             <form method="POST" :action="editData ? `/ruangan/${editData.ruangan_id}` : '/ruangan'">
                 @csrf
+                <input type="hidden" name="_modal" :value="editData ? 'edit' : 'tambah'">
+                <input type="hidden" name="_edit_id" :value="editData?.ruangan_id ?? ''">
                 <template x-if="editData"><input type="hidden" name="_method" value="PUT"></template>
 
                 <div class="space-y-4">
                     @if (auth()->user()->role === 'admin')
-                        <x-ui.select label="Gedung" name="gedung_id" required>
+                        <x-ui.select label="Gedung" name="gedung_id"
+                            x-bind:value="editData ? (editData.gedung_id ?? '') : (fallback.gedung_id ?? '')" required>
                             @foreach ($gedungList as $g)
-                                <option value="{{ $g->gedung_id }}"
-                                    x-bind:selected="editData && editData.gedung_id == {{ $g->gedung_id }}">
+                                <option value="{{ $g->gedung_id }}">
                                     {{ $g->nama_gedung }}
                                 </option>
                             @endforeach
                         </x-ui.select>
+                    @else
+                        <input type="hidden" name="gedung_id" :value="editData?.gedung_id ?? ''">
                     @endif
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Kode Ruang" name="kode_ruang" x-bind:value="editData?.kode_ruang" placeholder="Contoh: R-101 / LAB-ESL" />
-                        <x-ui.input label="Nama Ruang" name="nama_ruang" x-bind:value="editData?.nama_ruang" required placeholder="Contoh: Ruang Sidang Utama" />
+                        <x-ui.input label="Kode Ruang" name="kode_ruang" x-bind:value="editData ? (editData.kode_ruang ?? '') : (fallback.kode_ruang ?? '')" placeholder="Contoh: R-101 / LAB-ESL" />
+                        <x-ui.input label="Nama Ruang" name="nama_ruang" x-bind:value="editData ? (editData.nama_ruang ?? '') : (fallback.nama_ruang ?? '')" required placeholder="Contoh: Ruang Sidang Utama" />
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Wing" name="wing" x-bind:value="editData?.wing" placeholder="Wing A / Wing B / dll" />
-                        <x-ui.input label="Lantai" type="number" name="lantai" x-bind:value="editData?.lantai ?? 1" placeholder="Lantai gedung (1, 2, ...)" />
+                        <x-ui.input label="Wing" name="wing" x-bind:value="editData ? (editData.wing ?? '') : (fallback.wing ?? '')" placeholder="Wing A / Wing B / dll" />
+                        <x-ui.input label="Lantai" type="number" name="lantai" x-bind:value="editData ? (editData.lantai ?? 1) : (fallback.lantai ?? 1)" placeholder="Lantai gedung (1, 2, ...)" />
                     </div>
 
-                    <x-ui.input label="Lokasi / Catatan Posisi" name="lokasi" x-bind:value="editData?.lokasi" placeholder="Misal: Dekat tangga barat / Koridor utara" />
+                    <x-ui.input label="Lokasi / Catatan Posisi" name="lokasi" x-bind:value="editData ? (editData.lokasi ?? '') : (fallback.lokasi ?? '')" placeholder="Misal: Dekat tangga barat / Koridor utara" />
 
                     <!-- Dimensi Ruangan -->
                     <div class="border border-[#E9EFEF] rounded-2xl p-4 bg-[#F8FAF9]">
                         <label class="text-xs font-bold text-[#0A0E2E] block mb-2">Dimensi Ruangan (Meter)</label>
                         <div class="grid grid-cols-2 gap-3">
                             <x-ui.input label="Panjang (m)" type="number" step="0.01" name="panjang_m"
-                                x-bind:value="editData?.panjang_m ?? 0" placeholder="0" />
+                                x-bind:value="editData ? (editData.panjang_m ?? 0) : (fallback.panjang_m ?? 0)" placeholder="0" />
                             <x-ui.input label="Lebar (m)" type="number" step="0.01" name="lebar_m"
-                                x-bind:value="editData?.lebar_m ?? 0" placeholder="0" />
+                                x-bind:value="editData ? (editData.lebar_m ?? 0) : (fallback.lebar_m ?? 0)" placeholder="0" />
                         </div>
                         <p class="text-[11px] text-[#6C7E75] mt-2 italic">* Luas ruangan (m²) dihitung otomatis oleh sistem.</p>
                     </div>
@@ -183,10 +206,10 @@
                                 <span class="text-[11px] text-[#6C7E75]">Bisa pilih lebih dari satu</span>
                             </div>
                             <select name="koordinator_id[]" multiple size="4"
+                                x-effect="const ids = (editData ? (editData.koordinator_ids ?? []) : (fallback.koordinator_ids ?? [])).map(String); Array.from($el.options).forEach(o => o.selected = ids.includes(o.value))"
                                 class="w-full border border-[#E9EFEF] rounded-xl px-3 py-2 text-xs bg-white text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-medium">
                                 @foreach ($koordinatorList as $k)
-                                    <option value="{{ $k->user_id }}"
-                                        x-bind:selected="editData && editData.koordinator_ids && editData.koordinator_ids.includes({{ $k->user_id }})">
+                                    <option value="{{ $k->user_id }}">
                                         {{ $k->nama }}
                                     </option>
                                 @endforeach
@@ -199,7 +222,7 @@
                         <label class="text-xs font-semibold text-[#495465] block mb-1.5">Keterangan Tambahan</label>
                         <textarea name="keterangan" rows="2" 
                             class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" 
-                            x-text="editData?.keterangan"
+                            x-bind:value="editData ? (editData.keterangan ?? '') : (fallback.keterangan ?? '')"
                             placeholder="Catatan fungsi ruangan, kapasitas, dll..."></textarea>
                     </div>
                 </div>

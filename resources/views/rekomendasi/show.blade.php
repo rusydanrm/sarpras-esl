@@ -1,9 +1,15 @@
+@php
+    $userRole = auth()->user()->role;
+    $bolehCatatServis = in_array($userRole, ['admin', 'teknisi']);
+    $bolehEditBarang = $userRole === 'admin'
+        || ($userRole === 'dosen_tendik' && $barang->ruangan?->dikoordinasiOleh(auth()->id()));
+@endphp
 <x-layouts.app :title="$barang->nama_barang">
     <div x-data="{
-        catatModalOpen: {{ $errors->hasAny(['jenis_tindakan', 'tanggal_tindakan', 'biaya']) ? 'true' : 'false' }},
-        editModalOpen: {{ $errors->hasAny(['nama_barang', 'ruangan_id', 'jumlah', 'harga_satuan', 'masa_manfaat']) ? 'true' : 'false' }},
+        catatModalOpen: {{ $errors->any() && (old('_modal') === 'catat_servis' || (!old('_modal') && $errors->hasAny(['jenis_tindakan', 'tanggal_tindakan', 'biaya']))) ? 'true' : 'false' }},
+        editModalOpen: {{ $errors->any() && (old('_modal') === 'edit_barang' || (!old('_modal') && $errors->hasAny(['nama_barang', 'ruangan_id', 'kondisi_baik', 'harga_satuan', 'masa_manfaat']))) ? 'true' : 'false' }},
         editData: {{ Illuminate\Support\Js::from($barang) }},
-        jenisId: '{{ $barang->jenis_id ?? '' }}',
+        jenisId: '{{ old('_modal') === 'edit_barang' ? old('jenis_id', '') : ($barang->jenis_id ?? '') }}',
         jenisMasaPakaiMap: {{ Illuminate\Support\Js::from($jenisList->pluck('masa_pakai_tahun', 'jenis_id')) }}
     }">
         {{-- Link Navigasi Kembali --}}
@@ -73,14 +79,14 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    @if (in_array(auth()->user()->role, ['admin', 'teknisi', 'dosen_tendik']))
+                    @if ($bolehCatatServis)
                         <button type="button" @click="catatModalOpen = true"
                             class="px-4 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
                             <x-heroicon-o-wrench-screwdriver class="w-4 h-4 stroke-2" />
                             <span>Catat Servis</span>
                         </button>
                     @endif
-                    @if (in_array(auth()->user()->role, ['admin', 'dosen_tendik']))
+                    @if ($bolehEditBarang)
                         <button type="button" @click="editModalOpen = true"
                             class="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(37,99,235,0.25)] hover:shadow-[0_6px_16px_rgba(37,99,235,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
                             <x-heroicon-o-pencil class="w-4 h-4 stroke-2" />
@@ -193,9 +199,15 @@
                             <span class="col-span-2 text-[#6C7E75] font-semibold">Ruangan Penempatan</span>
                             <span class="col-span-3">
                                 @if ($barang->ruangan)
-                                    <a href="{{ route('ruangan.show', $barang->ruangan) }}" class="text-[#0A0E2E] hover:text-[#120F8B] hover:underline font-bold">
-                                        {{ $barang->ruangan->nama_ruang }}{{ $barang->ruangan->gedung ? ' (' . $barang->ruangan->gedung->nama_gedung . ')' : '' }}
-                                    </a>
+                                    @if ($bolehEditBarang)
+                                        <a href="{{ route('ruangan.show', $barang->ruangan) }}" class="text-[#0A0E2E] hover:text-[#120F8B] hover:underline font-bold">
+                                            {{ $barang->ruangan->nama_ruang }}{{ $barang->ruangan->gedung ? ' (' . $barang->ruangan->gedung->nama_gedung . ')' : '' }}
+                                        </a>
+                                    @else
+                                        <span class="text-[#0A0E2E] font-bold">
+                                            {{ $barang->ruangan->nama_ruang }}{{ $barang->ruangan->gedung ? ' (' . $barang->ruangan->gedung->nama_gedung . ')' : '' }}
+                                        </span>
+                                    @endif
                                 @else
                                     <span class="text-[#9EA9B9] italic">Belum ditentukan</span>
                                 @endif
@@ -280,7 +292,7 @@
                             </div>
                         @elseif (!$barang->tahun_perolehan)
                             <div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 rounded-xl px-3.5 py-2.5 font-medium">
-                                Tahun perolehan belum diisi sehingga penyusutan otomatis belum dihitung. Silakan lengkapi via tombol Edit Data.
+                                Tahun perolehan belum diisi sehingga penyusutan otomatis belum dihitung.{{ $bolehEditBarang ? ' Silakan lengkapi via tombol Edit Data.' : '' }}
                             </div>
                         @endif
 
@@ -426,6 +438,7 @@
         </div>
 
         {{-- Modal Catat Pemeliharaan / Servis Cepat --}}
+        @if ($bolehCatatServis)
         <x-ui.modal open="catatModalOpen" maxWidth="lg" zIndex="z-[60]">
             <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[#E9EFEF]">
                 <div class="flex items-center gap-3">
@@ -444,42 +457,43 @@
 
             <form method="POST" action="{{ route('pemeliharaan.store') }}">
                 @csrf
+                <input type="hidden" name="_modal" value="catat_servis">
                 <input type="hidden" name="barang_id" value="{{ $barang->barang_id }}">
 
                 <div class="space-y-4">
                     <x-ui.select label="Jenis Tindakan" name="jenis_tindakan" required>
-                        <option value="Perbaikan">Perbaikan</option>
-                        <option value="Pemeliharaan Rutin">Pemeliharaan Rutin</option>
-                        <option value="Penggantian">Penggantian</option>
+                        <option value="Perbaikan" @selected(old('jenis_tindakan') === 'Perbaikan')>Perbaikan</option>
+                        <option value="Pemeliharaan Rutin" @selected(old('jenis_tindakan') === 'Pemeliharaan Rutin')>Pemeliharaan Rutin</option>
+                        <option value="Penggantian" @selected(old('jenis_tindakan') === 'Penggantian')>Penggantian</option>
                     </x-ui.select>
 
-                    <x-ui.input label="Uraian Masalah / Kerusakan" name="kerusakan" placeholder="Contoh: Modul power rusak, ganti filter AC, kabel putus" />
+                    <x-ui.input label="Uraian Masalah / Kerusakan" name="kerusakan" value="{{ old('_modal') === 'catat_servis' ? old('kerusakan') : '' }}" placeholder="Contoh: Modul power rusak, ganti filter AC, kabel putus" />
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <x-ui.select label="Petugas Teknisi Internal" name="teknisi_id">
                             <option value="">- Pilih Teknisi -</option>
                             @foreach ($teknisiList as $t)
-                                <option value="{{ $t->user_id }}">{{ $t->nama }}</option>
+                                <option value="{{ $t->user_id }}" @selected(old('_modal') === 'catat_servis' && old('teknisi_id') == $t->user_id)>{{ $t->nama }}</option>
                             @endforeach
                         </x-ui.select>
                         <x-ui.select label="Vendor / Servis Eksternal" name="vendor_id">
                             <option value="">- Tidak ada (Internal) -</option>
                             @foreach ($vendorList as $v)
-                                <option value="{{ $v->vendor_id }}">{{ $v->nama_vendor }}</option>
+                                <option value="{{ $v->vendor_id }}" @selected(old('_modal') === 'catat_servis' && old('vendor_id') == $v->vendor_id)>{{ $v->nama_vendor }}</option>
                             @endforeach
                         </x-ui.select>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <x-ui.input label="Biaya Pemeliharaan (Rp)" type="number" name="biaya" min="0" placeholder="0" />
-                        <x-ui.input label="Tanggal Tindakan" type="date" name="tanggal_tindakan" value="{{ date('Y-m-d') }}" required />
+                        <x-ui.input label="Biaya Pemeliharaan (Rp)" type="number" name="biaya" min="0" value="{{ old('_modal') === 'catat_servis' ? old('biaya') : '' }}" placeholder="0" />
+                        <x-ui.input label="Tanggal Tindakan" type="date" name="tanggal_tindakan" value="{{ old('_modal') === 'catat_servis' ? old('tanggal_tindakan', date('Y-m-d')) : date('Y-m-d') }}" required />
                     </div>
 
                     <div>
                         <label class="text-xs font-semibold text-[#495465] block mb-1.5">Keterangan / Hasil Pemeriksaan</label>
                         <textarea name="keterangan" rows="2"
                             class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium"
-                            placeholder="Catatan hasil perbaikan, garansi servis, atau suku cadang yang diganti..."></textarea>
+                            placeholder="Catatan hasil perbaikan, garansi servis, atau suku cadang yang diganti...">{{ old('_modal') === 'catat_servis' ? old('keterangan') : '' }}</textarea>
                     </div>
                 </div>
 
@@ -492,8 +506,10 @@
                 </div>
             </form>
         </x-ui.modal>
+        @endif
 
         {{-- Modal Edit Barang --}}
+        @if ($bolehEditBarang)
         <x-ui.modal open="editModalOpen" maxWidth="2xl" zIndex="z-[60]">
             <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[#E9EFEF]">
                 <div class="flex items-center gap-3">
@@ -507,79 +523,81 @@
                 </button>
             </div>
 
+            @php $isEditOld = old('_modal') === 'edit_barang'; @endphp
             <form method="POST" action="{{ route('barang.update', $barang->barang_id) }}">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="_modal" value="edit_barang">
                 <div class="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="sm:col-span-2">
-                            <x-ui.input label="Nama Barang" name="nama_barang" value="{{ $barang->nama_barang }}" required />
+                            <x-ui.input label="Nama Barang" name="nama_barang" value="{{ $isEditOld ? old('nama_barang') : $barang->nama_barang }}" required />
                         </div>
                         <div>
-                            <x-ui.input label="Kode Barang" name="kode_barang" value="{{ $barang->kode_barang }}" />
+                            <x-ui.input label="Kode Barang" name="kode_barang" value="{{ $isEditOld ? old('kode_barang') : $barang->kode_barang }}" />
                         </div>
                         <div>
-                            <x-ui.input label="NUP" name="nup" value="{{ $barang->nup }}" />
+                            <x-ui.input label="NUP" name="nup" value="{{ $isEditOld ? old('nup') : $barang->nup }}" />
                         </div>
-                        <div class="sm:col-span-2">
-                            <x-ui.select label="Ruangan Penempatan" name="ruangan_id" required>
-                                <option value="">- Pilih Ruangan -</option>
-                                @foreach ($ruanganList as $r)
-                                    <option value="{{ $r->ruangan_id }}" @selected($barang->ruangan_id == $r->ruangan_id)>{{ $r->nama_ruang }} ({{ $r->gedung?->nama_gedung }})</option>
-                                @endforeach
-                            </x-ui.select>
-                        </div>
+                        @if ($userRole === 'admin')
+                            <div class="sm:col-span-2">
+                                <x-ui.select label="Ruangan Penempatan" name="ruangan_id" required>
+                                    <option value="">- Pilih Ruangan -</option>
+                                    @foreach ($ruanganList as $r)
+                                        <option value="{{ $r->ruangan_id }}" @selected(($isEditOld ? old('ruangan_id') : $barang->ruangan_id) == $r->ruangan_id)>{{ $r->nama_ruang }} ({{ $r->gedung?->nama_gedung }})</option>
+                                    @endforeach
+                                </x-ui.select>
+                            </div>
+                        @endif
                         <div>
                             <x-ui.select label="Kategori / Jenis" name="jenis_id" x-model="jenisId">
                                 <option value="">- Otomatis Deteksi -</option>
                                 @foreach ($jenisList as $j)
-                                    <option value="{{ $j->jenis_id }}" @selected($barang->jenis_id == $j->jenis_id)>{{ $j->nama_jenis }}</option>
+                                    <option value="{{ $j->jenis_id }}" @selected(($isEditOld ? old('jenis_id') : $barang->jenis_id) == $j->jenis_id)>{{ $j->nama_jenis }}</option>
                                 @endforeach
                             </x-ui.select>
                         </div>
                         <div>
-                            <x-ui.input label="Merek / Tipe" name="merek_tipe" value="{{ $barang->merek_tipe }}" />
+                            <x-ui.input label="Merek / Tipe" name="merek_tipe" value="{{ $isEditOld ? old('merek_tipe') : $barang->merek_tipe }}" />
                         </div>
                         <div>
-                            <x-ui.input label="Tahun Perolehan" type="number" name="tahun_perolehan" value="{{ $barang->tahun_perolehan }}" />
+                            <x-ui.input label="Tahun Perolehan" type="number" name="tahun_perolehan" value="{{ $isEditOld ? old('tahun_perolehan') : $barang->tahun_perolehan }}" />
                         </div>
                         <div>
                             <x-ui.input label="Masa Manfaat Khusus (Tahun)" type="number" name="masa_manfaat"
-                                value="{{ $barang->masa_manfaat }}" min="1" max="50"
+                                value="{{ $isEditOld ? old('masa_manfaat') : $barang->masa_manfaat }}" min="1" max="50"
                                 x-bind:placeholder="'Otomatis: ' + (jenisMasaPakaiMap[jenisId] ?? 5) + ' thn'" />
                             <p class="text-[11px] text-[#9EA9B9] mt-1">Kosongkan untuk mengikuti jenis barang / default (5 thn).</p>
                         </div>
                         <div>
-                            <x-ui.input label="Harga Satuan (Rp)" type="number" name="harga_satuan" value="{{ $barang->harga_satuan }}" required />
+                            <x-ui.input label="Harga Satuan (Rp)" type="number" name="harga_satuan" value="{{ $isEditOld ? old('harga_satuan') : $barang->harga_satuan }}" required />
                         </div>
                         <div>
-                            <x-ui.input label="Sumber Dana" name="sumber_dana" value="{{ $barang->sumber_dana }}" placeholder="Contoh: DM, BOPTN" />
+                            <x-ui.input label="Sumber Dana" name="sumber_dana" value="{{ $isEditOld ? old('sumber_dana') : $barang->sumber_dana }}" placeholder="Contoh: DM, BOPTN" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <x-ui.input label="Satuan" name="satuan" value="{{ $isEditOld ? old('satuan') : $barang->satuan }}" placeholder="Unit / Buah / Set" />
                         </div>
                         <div>
-                            <x-ui.input label="Jumlah Unit" type="number" name="jumlah" value="{{ $barang->jumlah }}" min="1" required />
+                            <x-ui.input label="Kondisi Baik" type="number" name="kondisi_baik" value="{{ $isEditOld ? old('kondisi_baik') : $barang->kondisi_baik }}" min="0" required />
                         </div>
                         <div>
-                            <x-ui.input label="Satuan" name="satuan" value="{{ $barang->satuan }}" placeholder="Unit / Buah / Set" required />
+                            <x-ui.input label="Kondisi Rusak Ringan" type="number" name="kondisi_rusak_ringan" value="{{ $isEditOld ? old('kondisi_rusak_ringan') : $barang->kondisi_rusak_ringan }}" min="0" required />
                         </div>
-                        <div>
-                            <x-ui.input label="Kondisi Baik" type="number" name="kondisi_baik" value="{{ $barang->kondisi_baik }}" min="0" />
-                        </div>
-                        <div>
-                            <x-ui.input label="Kondisi Rusak Ringan" type="number" name="kondisi_rusak_ringan" value="{{ $barang->kondisi_rusak_ringan }}" min="0" />
-                        </div>
-                        <div>
-                            <x-ui.input label="Kondisi Rusak Berat" type="number" name="kondisi_rusak_berat" value="{{ $barang->kondisi_rusak_berat }}" min="0" />
+                        <div class="sm:col-span-2">
+                            <x-ui.input label="Kondisi Rusak Berat" type="number" name="kondisi_rusak_berat" value="{{ $isEditOld ? old('kondisi_rusak_berat') : $barang->kondisi_rusak_berat }}" min="0" required />
+                            <p class="text-[11px] text-[#9EA9B9] mt-1">Total jumlah unit otomatis dihitung dari jumlah Baik + Rusak Ringan + Rusak Berat.</p>
                         </div>
                         <div class="sm:col-span-2">
                             <x-ui.input label="Interval Pemeliharaan Rutin (Bulan)" type="number" name="interval_pemeliharaan_bulan"
-                                value="{{ $barang->interval_pemeliharaan_bulan }}" min="1" max="60"
+                                value="{{ $isEditOld ? old('interval_pemeliharaan_bulan') : $barang->interval_pemeliharaan_bulan }}" min="1" max="60"
                                 placeholder="Contoh: 3 atau 6 (kosongkan jika tidak perlu jadwal rutin)" />
                             <p class="text-[11px] text-[#9EA9B9] mt-1">Rekomendasi: AC (3 bln), Proyektor/PC/Printer (6 bln). Kosongkan untuk barang non-elektronik.</p>
                         </div>
                         <div class="sm:col-span-2">
                             <label class="text-xs font-semibold text-[#495465] block mb-1">Keterangan</label>
                             <textarea name="keterangan" rows="2"
-                                class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-medium">{{ $barang->keterangan }}</textarea>
+                                class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-medium">{{ $isEditOld ? old('keterangan') : $barang->keterangan }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -592,5 +610,6 @@
                 </div>
             </form>
         </x-ui.modal>
+        @endif
     </div>
 </x-layouts.app>

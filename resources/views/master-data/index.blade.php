@@ -1,7 +1,22 @@
+@php
+    $modalTarget = old('_modal');
+    $pkName = $konfig['model']::make()->getKeyName();
+    $kolomUtama = $konfig['kolom'];
+    $oldEditMaster = ($errors->any() && $modalTarget === 'edit') ? [
+        $pkName => old('_edit_id'),
+        $kolomUtama => old($kolomUtama),
+        'masa_pakai_tahun' => old('masa_pakai_tahun', 5),
+    ] : null;
+    $oldTambahMaster = ($errors->any() && $modalTarget === 'tambah') ? [
+        $kolomUtama => old($kolomUtama),
+        'masa_pakai_tahun' => old('masa_pakai_tahun', 5),
+    ] : [];
+@endphp
 <x-layouts.app title="Master Data">
     <div x-data="{
-        modalOpen: {{ $errors->any() ? 'true' : 'false' }},
-        editData: null,
+        modalOpen: {{ $errors->any() && in_array($modalTarget, ['tambah', 'edit']) ? 'true' : 'false' }},
+        editData: {{ Illuminate\Support\Js::from($oldEditMaster) }},
+        fallback: {{ Illuminate\Support\Js::from($oldTambahMaster) }},
         tabAktif: '{{ $tab }}',
         editMaster(item) {
             this.editData = item;
@@ -9,6 +24,7 @@
         },
         tambahMaster() {
             this.editData = null;
+            this.fallback = {};
             this.modalOpen = true;
         },
         async terapkanFilter() {
@@ -188,20 +204,22 @@
             <form method="POST"
                 :action="editData ? `/master-data/{{ $tab }}/${editData.{{ $konfig['model']::make()->getKeyName() }}}` : '/master-data/{{ $tab }}'">
                 @csrf
+                <input type="hidden" name="_modal" :value="editData ? 'edit' : 'tambah'">
+                <input type="hidden" name="_edit_id" :value="editData?.{{ $konfig['model']::make()->getKeyName() }} ?? ''">
                 <template x-if="editData"><input type="hidden" name="_method" value="PUT"></template>
 
                 <div class="space-y-4">
                     <div class="bg-[#F8FAF9] p-4 rounded-2xl border border-[#E9EFEF] space-y-3.5">
                         <div>
                             <x-ui.input label="Nama {{ $konfig['label'] }}" name="{{ $konfig['kolom'] }}"
-                                x-bind:value="editData ? editData['{{ $konfig['kolom'] }}'] : ''"
+                                x-bind:value="editData ? (editData['{{ $konfig['kolom'] }}'] ?? '') : (fallback['{{ $konfig['kolom'] }}'] ?? '')"
                                 placeholder="Masukkan nama {{ strtolower($konfig['label']) }}..." required />
                         </div>
 
                         @if ($tab === 'jenis-barang')
                             <div>
                                 <x-ui.input type="number" label="Masa Pakai Standar (Tahun)" name="masa_pakai_tahun"
-                                    x-bind:value="editData ? editData.masa_pakai_tahun : 5" min="1" max="50"
+                                    x-bind:value="editData ? (editData.masa_pakai_tahun ?? 5) : (fallback.masa_pakai_tahun ?? 5)" min="1" max="50"
                                     placeholder="Contoh: 5" required />
                                 <p class="text-[11px] text-[#6C7E75] mt-1">Digunakan sebagai masa manfaat default untuk perhitungan penyusutan & rekomendasi peremajaan aset.</p>
                             </div>

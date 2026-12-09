@@ -1,11 +1,15 @@
 <x-layouts.app title="Dashboard">
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('vendor/apexcharts/apexcharts.css') }}">
+    @endpush
     <!-- START: Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B130F] -tracking-tight">Dashboard</h1>
         </div>
         <div class="flex items-center gap-3">
-            <button class="inline-flex items-center gap-2.5 bg-white border border-[#E9EFEF] px-4 py-2 rounded-full text-xs font-semibold text-[#0B130F] shadow-[0_2px_8px_rgba(11,19,15,0.02)] cursor-default">
+            <button
+                class="inline-flex items-center gap-2.5 bg-white border border-[#E9EFEF] px-4 py-2 rounded-full text-xs font-semibold text-[#0B130F] shadow-[0_2px_8px_rgba(11,19,15,0.02)] cursor-default">
                 <x-heroicon-o-calendar-days class="w-4 h-4 text-slate-400" />
                 <span>{{ now()->translatedFormat('d F Y') }}</span>
             </button>
@@ -24,8 +28,10 @@
                 <svg class="alert-spark-bg-shape" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <g transform="translate(50,50)">
                         <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(60)" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" transform="rotate(120)" />
+                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916"
+                            transform="rotate(60)" />
+                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916"
+                            transform="rotate(120)" />
                     </g>
                 </svg>
 
@@ -33,7 +39,8 @@
                     <span class="alert-spark-badge mb-3">Valuasi Aset</span>
                     <div class="alert-spark-text">Perolehan Rp {{ number_format($totalNilaiAset, 0, ',', '.') }}</div>
                     <div class="text-xs text-slate-300 font-medium mt-1.5">
-                        Nilai buku saat ini: <span class="text-[#ffa916] font-bold">Rp {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
+                        Nilai buku saat ini: <span class="text-[#ffa916] font-bold">Rp
+                            {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
                     </div>
                 </div>
 
@@ -54,7 +61,8 @@
                             <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
                         </div>
                     </div>
-                    <div class="stat-value-spark">{{ $totalRuangan }} <span class="text-base font-bold text-[#6C7E75]">Ruang</span></div>
+                    <div class="stat-value-spark">{{ $totalRuangan }} <span
+                            class="text-base font-bold text-[#6C7E75]">Ruang</span></div>
                 </div>
                 <div class="-mx-4 -mb-3 mt-2">
                     <div id="income-sparkline"></div>
@@ -70,7 +78,8 @@
                             <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
                         </div>
                     </div>
-                    <div class="stat-value-spark">{{ number_format($totalBarang) }} <span class="text-base font-bold text-[#6C7E75]">Unit</span></div>
+                    <div class="stat-value-spark">{{ number_format($totalBarang) }} <span
+                            class="text-base font-bold text-[#6C7E75]">Unit</span></div>
                 </div>
                 <div class="-mx-4 -mb-3 mt-2">
                     <div id="return-sparkline"></div>
@@ -102,7 +111,9 @@
                         </div>
                     </div>
                     <div class="mb-2">
-                        <span class="text-2xl font-extrabold text-[#0B130F] tracking-tight">{{ number_format($totalBarang) }} Unit</span>
+                        <span
+                            class="text-2xl font-extrabold text-[#0B130F] tracking-tight">{{ number_format($totalBarang) }}
+                            Unit</span>
                     </div>
                     <div id="revenue-chart" class="w-full"></div>
                 </div>
@@ -115,7 +126,8 @@
                         <div>
                             <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#E9EFEF]">
                                 <h2 class="text-sm font-bold text-[#0B130F]">Barang Ditambahkan Terbaru</h2>
-                                <a href="{{ route('barang.index') }}" class="text-xs font-bold text-[#120F8B] hover:text-[#ffa916] transition-colors">
+                                <a href="{{ route('barang.index') }}"
+                                    class="text-xs font-bold text-[#120F8B] hover:text-[#ffa916] transition-colors">
                                     Lihat Semua
                                 </a>
                             </div>
@@ -124,25 +136,31 @@
                                 @forelse ($barangTerbaru as $b)
                                     <div class="transaction-item-spark">
                                         <div class="flex items-center gap-3 min-w-0">
-                                            <div class="w-10 h-10 rounded-full bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+                                            <div
+                                                class="w-10 h-10 rounded-full bg-[#0A0E2E] text-[#ffa916] flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
                                                 {{ strtoupper(substr($b->nama_barang, 0, 2)) }}
                                             </div>
                                             <div class="min-w-0">
-                                                <div class="text-xs font-bold text-[#0B130F] truncate">{{ $b->nama_barang }}</div>
+                                                <div class="text-xs font-bold text-[#0B130F] truncate">{{ $b->nama_barang }}
+                                                </div>
                                                 <div class="text-[11px] text-[#6C7E75] truncate">
-                                                    {{ $b->created_at ? $b->created_at->format('d M Y') : 'Terdata' }} • {{ $b->ruangan?->nama_ruang ?? 'Gudang' }}
+                                                    {{ $b->created_at ? $b->created_at->format('d M Y') : 'Terdata' }} •
+                                                    {{ $b->ruangan?->nama_ruang ?? 'Gudang' }}
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0 ml-2">
-                                            <div class="text-xs font-extrabold text-[#0B130F]">{{ $b->jumlah }} {{ $b->satuan }}</div>
-                                            <div class="text-[10px] font-bold {{ $b->kondisi_baik > 0 ? 'text-emerald-600' : 'text-amber-600' }}">
+                                            <div class="text-xs font-extrabold text-[#0B130F]">{{ $b->jumlah }}
+                                                {{ $b->satuan }}</div>
+                                            <div
+                                                class="text-[10px] font-bold {{ $b->kondisi_baik > 0 ? 'text-emerald-600' : 'text-amber-600' }}">
                                                 {{ $b->kondisi_baik > 0 ? $b->kondisi_baik . ' Baik' : 'Butuh Cek' }}
                                             </div>
                                         </div>
                                     </div>
                                 @empty
-                                    <div class="py-8 text-center text-xs text-[#6C7E75]">Belum ada data barang terbaru.</div>
+                                    <div class="py-8 text-center text-xs text-[#6C7E75]">Belum ada data barang terbaru.
+                                    </div>
                                 @endforelse
                             </div>
                         </div>
@@ -164,7 +182,8 @@
                                         <span class="text-emerald-600">{{ $jumlahBaik }} ({{ $persenBaik }}%)</span>
                                     </div>
                                     <div class="spark-progress-track">
-                                        <div class="spark-progress-fill bg-emerald-500" style="width: {{ $persenBaik }}%;"></div>
+                                        <div class="spark-progress-fill bg-emerald-500"
+                                            style="width: {{ $persenBaik }}%;"></div>
                                     </div>
                                 </div>
 
@@ -175,7 +194,8 @@
                                         <span class="text-[#b45309]">{{ $jumlahRusakRingan }} ({{ $persenRR }}%)</span>
                                     </div>
                                     <div class="spark-progress-track">
-                                        <div class="spark-progress-fill bg-[#ffa916]" style="width: {{ $persenRR }}%;"></div>
+                                        <div class="spark-progress-fill bg-[#ffa916]" style="width: {{ $persenRR }}%;">
+                                        </div>
                                     </div>
                                 </div>
 
@@ -186,7 +206,8 @@
                                         <span class="text-rose-600">{{ $jumlahRusakBerat }} ({{ $persenRB }}%)</span>
                                     </div>
                                     <div class="spark-progress-track">
-                                        <div class="spark-progress-fill bg-rose-500" style="width: {{ $persenRB }}%;"></div>
+                                        <div class="spark-progress-fill bg-rose-500" style="width: {{ $persenRB }}%;">
+                                        </div>
                                     </div>
                                 </div>
 
@@ -231,21 +252,24 @@
                                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                                     Kondisi Baik
                                 </span>
-                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahBaik) }} ({{ $persenBaik }}%)</span>
+                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahBaik) }}
+                                    ({{ $persenBaik }}%)</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="flex items-center gap-2 text-[#6C7E75]">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#ffa916]"></span>
                                     Rusak Ringan
                                 </span>
-                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahRusakRingan) }} ({{ $persenRR }}%)</span>
+                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahRusakRingan) }}
+                                    ({{ $persenRR }}%)</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="flex items-center gap-2 text-[#6C7E75]">
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                                     Rusak Berat
                                 </span>
-                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahRusakBerat) }} ({{ $persenRB }}%)</span>
+                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahRusakBerat) }}
+                                    ({{ $persenRB }}%)</span>
                             </div>
                         </div>
                     </div>
@@ -260,7 +284,9 @@
     </div>
 
     <!-- START: ApexCharts Controller Scripts (Spark Admin Core Specs) -->
-    <script>
+    @push('scripts')
+        <script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
+        <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof ApexCharts === 'undefined') {
                 console.error('ApexCharts library not loaded!');
@@ -447,5 +473,6 @@
             }
         });
     </script>
+    @endpush
     <!-- END: ApexCharts Controller Scripts -->
 </x-layouts.app>

@@ -4,27 +4,33 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengajuan;
 use App\Models\Barang;
-use App\Models\Ruangan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Pengajuan::with(['pemohon', 'verifikator', 'barang', 'ruangan']);
-
-        // Dosen/Tendik dan Teknisi hanya lihat pengajuan miliknya sendiri
-        if (in_array(auth()->user()->role, ['dosen_tendik', 'teknisi'])) {
-            $query->where('user_id', auth()->id());
-        }
-
+        $user = auth()->user();
+        $query = Pengajuan::with(['pemohon', 'verifikator', 'barang.ruangan', 'ruangan.koordinator']);
         $baseQuery = Pengajuan::query();
-        if (in_array(auth()->user()->role, ['dosen_tendik', 'teknisi'])) {
-            $baseQuery->where('user_id', auth()->id());
+
+        // Dosen/Tendik hanya melihat pengajuannya sendiri; Teknisi melihat pengajuannya sendiri + tiket yang siap/sedang/sudah dikerjakan
+        if ($user->role === 'dosen_tendik') {
+            $query->where('user_id', $user->user_id);
+            $baseQuery->where('user_id', $user->user_id);
+        } elseif ($user->role === 'teknisi') {
+            $scopeTeknisi = function ($q) use ($user) {
+                $q->where('user_id', $user->user_id)
+                    ->orWhereIn('status', ['Disetujui', 'Diproses', 'Selesai']);
+            };
+            $query->where($scopeTeknisi);
+            $baseQuery->where($scopeTeknisi);
         }
 
-        $statusCounts = (clone $baseQuery)
-            ->select('status', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+        $statusCounts = $baseQuery
+            ->select('status', DB::raw('count(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status')
             ->toArray();
@@ -39,33 +45,33 @@ class PengajuanController extends Controller
         }
 
         $pengajuan = $query->orderByDesc('tanggal_pengajuan')->paginate(10)->withQueryString();
-        $barangList = Barang::with('ruangan')->orderBy('nama_barang')->get();
-        $ruanganList = Ruangan::orderBy('nama_ruang')->get();
+        $barangList = $user->role === 'pimpinan'
+            ? collect()
+            : Barang::with('ruangan')->orderBy('nama_barang')->get();
 
         if ($request->ajax()) {
             return view('pengajuan._table', compact('pengajuan'));
         }
 
-        return view('pengajuan.index', compact('pengajuan', 'barangList', 'ruanganList', 'statusCounts', 'totalSemua'));
+        return view('pengajuan.index', compact('pengajuan', 'barangList', 'statusCounts', 'totalSemua'));
     }
 
     public function store(Request $request)
     {
+        if (auth()->user()->role === 'pimpinan') {
+            abort(403, 'Pimpinan hanya berwenang menyetujui atau menolak pengajuan.');
+        }
+
         $validated = $request->validate([
             'jenis_pengajuan' => 'required|in:Pengadaan,Perbaikan,Pemeliharaan,Penggantian',
-            'barang_id' => 'nullable|exists:barang,barang_id',
+            'barang_id' => [
+                Rule::requiredIf(fn () => in_array($request->input('jenis_pengajuan'), ['Perbaikan', 'Pemeliharaan', 'Penggantian'], true)),
+                'nullable',
+                'exists:barang,barang_id',
+            ],
             'ruangan_id' => 'nullable|exists:ruangan,ruangan_id',
             'deskripsi' => 'required|string|max:1000',
         ]);
-
-        // Validasi kondisional sesuai jenis pengajuan
-        if (in_array($validated['jenis_pengajuan'], ['Perbaikan', 'Pemeliharaan', 'Penggantian'])) {
-            $request->validate(['barang_id' => 'required|exists:barang,barang_id']);
-        }
-
-        if ($validated['jenis_pengajuan'] === 'Peminjaman') {
-            $request->validate(['ruangan_id' => 'required|exists:ruangan,ruangan_id']);
-        }
 
         Pengajuan::create([
             ...$validated,

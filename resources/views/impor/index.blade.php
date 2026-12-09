@@ -1,10 +1,10 @@
 <x-layouts.app title="Smart Impor Data Barang">
     <div x-data="{
-        mode: 'file',
+        mode: '{{ old('_modal') === 'tempel' ? 'tempel' : 'file' }}',
         fileName: '',
         fileSize: '',
         isDragging: false,
-        pastedText: '',
+        pastedText: {{ Illuminate\Support\Js::from(old('_modal') === 'tempel' ? old('data_tempel', '') : '') }},
         get rowCount() {
             if (!this.pastedText.trim()) return 0;
             return this.pastedText.trim().split('\n').filter(line => line.trim().length > 0).length;
@@ -224,6 +224,7 @@
 
                 <form method="POST" action="{{ route('impor.tempel') }}">
                     @csrf
+                    <input type="hidden" name="_modal" value="tempel">
                     
                     <!-- Ruangan Selector -->
                     <div class="mb-5">
@@ -235,7 +236,7 @@
                                 class="w-full bg-[#F7F8F9] border border-[#DEE2E7] rounded-xl px-4 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#ffa916] focus:bg-white transition-colors cursor-pointer">
                                 <option value="">-- Pilih Ruangan Inventaris --</option>
                                 @foreach ($ruanganList as $r)
-                                    <option value="{{ $r->ruangan_id }}">
+                                    <option value="{{ $r->ruangan_id }}" @selected(old('_modal') === 'tempel' && old('ruangan_id') == $r->ruangan_id)>
                                         {{ $r->nama_ruang }} ({{ $r->gedung->nama_gedung ?? '-' }}) — Lantai {{ $r->lantai ?? '1' }}
                                     </option>
                                 @endforeach

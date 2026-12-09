@@ -12,7 +12,7 @@ class CheckActiveStatus
     {
         $user = $request->user();
 
-        if ($user && $user->status !== 'aktif' && !$request->routeIs('menunggu-persetujuan', 'logout', 'profile.*')) {
+        if ($user && $user->status !== 'aktif' && !$request->routeIs('menunggu-persetujuan', 'logout')) {
             return redirect()->route('menunggu-persetujuan');
         }
 

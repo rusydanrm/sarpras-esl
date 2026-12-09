@@ -12,10 +12,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('vendor/apexcharts/apexcharts.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    @stack('styles')
 </head>
 
 <body
@@ -37,7 +35,7 @@
             <!-- Brand Identity -->
             <div class="h-20 px-6 flex items-center justify-between border-b border-white/10 shrink-0">
                 <a href="{{ route('dashboard') }}"
-                    @click="sidebarOpen = false; window.location.href = '{{ route('dashboard') }}'"
+                    @click="sidebarOpen = false"
                     class="flex items-center cursor-pointer group transition-transform duration-150 active:scale-95">
                     <img src="{{ asset('images/logo_esl.png') }}" alt="Logo Departemen ESL"
                         class="h-9 sm:h-10 w-auto max-w-[200px] object-contain pointer-events-none group-hover:opacity-90 transition-opacity">
@@ -100,7 +98,7 @@
                                         $targetUrl = route($item['route']);
                                     @endphp
                                     <li>
-                                        <a href="{{ $targetUrl }}" @click="sidebarOpen = false; window.location.href = '{{ $targetUrl }}'"
+                                        <a href="{{ $targetUrl }}" @click="sidebarOpen = false"
                                             class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 active:scale-[0.98] group cursor-pointer relative
                                                 {{ $active 
                                                     ? 'bg-white/[0.08] text-white font-semibold shadow-sm before:absolute before:-left-4 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#ffa916] before:rounded-r-full' 
@@ -195,6 +193,7 @@
             </main>
         </div>
     </div>
+    @stack('scripts')
 </body>
 
 </html>

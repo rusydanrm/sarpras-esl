@@ -15,7 +15,11 @@ class ImportExcelController extends Controller
     {
         $this->authorizeRole();
 
-        $ruanganList = \App\Models\Ruangan::with('gedung')->orderBy('nama_ruang')->get();
+        $ruanganQuery = \App\Models\Ruangan::with('gedung')->orderBy('nama_ruang');
+        if (auth()->user()->role === 'dosen_tendik') {
+            $ruanganQuery->whereHas('koordinator', fn($q) => $q->where('users.user_id', auth()->id()));
+        }
+        $ruanganList = $ruanganQuery->get();
         $recentLogs = ImportLog::with('user')->latest('tanggal_upload')->take(5)->get();
 
         return view('impor.index', compact('ruanganList', 'recentLogs'));

@@ -88,9 +88,11 @@ class UserController extends Controller
             'status' => 'required|in:pending,aktif,nonaktif',
         ]);
 
-        // Cegah admin menonaktifkan/downgrade akun sendiri, biar tidak terkunci sistem
-        if ($pengguna->user_id === auth()->id() && $validated['status'] !== 'aktif') {
-            return back()->withErrors(['status' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.']);
+        // Cegah admin menonaktifkan atau menurunkan role akun sendiri agar tidak terkunci sistem
+        if ($pengguna->user_id === auth()->id() && ($validated['status'] !== 'aktif' || $validated['role'] !== 'admin')) {
+            return back()
+                ->withErrors(['status' => 'Anda tidak dapat menonaktifkan atau menurunkan role akun Admin Anda sendiri.'])
+                ->withInput();
         }
 
         $pengguna->update($validated);
@@ -104,7 +106,13 @@ class UserController extends Controller
             return back()->withErrors(['umum' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
         }
 
-        $pengguna->delete();
+        try {
+            $pengguna->delete();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->withErrors([
+                'umum' => 'Akun pengguna tidak dapat dihapus karena masih memiliki riwayat pengajuan, peminjaman, atau impor. Silakan ubah statusnya menjadi Nonaktif.',
+            ]);
+        }
 
         return redirect()->route('pengguna.index')->with('success', 'Pengguna berhasil dihapus.');
     }

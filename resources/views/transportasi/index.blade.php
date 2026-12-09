@@ -1,9 +1,43 @@
+@php
+    $modalTarget = old('_modal');
+    $oldKendaraanPayload = fn () => [
+        'kendaraan_id' => old('_edit_id'),
+        'nama_kendaraan' => old('nama_kendaraan'),
+        'plat_nomor' => old('plat_nomor'),
+        'jenis_kendaraan' => old('jenis_kendaraan', 'Mobil'),
+        'kode_barang' => old('kode_barang'),
+        'nup' => old('nup'),
+        'model_kendaraan' => old('model_kendaraan'),
+        'merek_tipe' => old('merek_tipe'),
+        'no_rangka' => old('no_rangka'),
+        'no_mesin' => old('no_mesin'),
+        'tahun_perolehan' => old('tahun_perolehan'),
+        'sumber_dana' => old('sumber_dana', 'DM'),
+        'harga_perolehan' => old('harga_perolehan'),
+        'masa_manfaat' => old('masa_manfaat', 7),
+        'kondisi' => old('kondisi', 'Baik'),
+        'status' => old('status', 'Tersedia'),
+        'penanggung_jawab' => old('penanggung_jawab'),
+        'interval_servis_bulan' => old('interval_servis_bulan', 6),
+        'tanggal_servis_terakhir' => old('tanggal_servis_terakhir'),
+        'tanggal_pajak_stnk' => old('tanggal_pajak_stnk'),
+        'keterangan' => old('keterangan'),
+    ];
+    $oldEditKendaraan = ($errors->any() && $modalTarget === 'edit_kendaraan') ? $oldKendaraanPayload() : null;
+    $oldTambahKendaraan = ($errors->any() && $modalTarget === 'tambah_kendaraan') ? $oldKendaraanPayload() : [];
+    $oldTargetServis = ($errors->any() && $modalTarget === 'catat_servis') ? [
+        'kendaraan_id' => old('_kendaraan_id'),
+        'nama_kendaraan' => old('_kendaraan_nama'),
+        'plat_nomor' => old('_kendaraan_plat'),
+    ] : null;
+@endphp
 <x-layouts.app title="Transportasi">
     <div x-data="{
-        modalOpen: {{ $errors->hasAny(['nama_kendaraan', 'plat_nomor', 'jenis_kendaraan', 'interval_servis_bulan']) ? 'true' : 'false' }},
-        editData: null,
-        servisModalOpen: {{ $errors->hasAny(['tanggal_servis', 'jenis_servis', 'biaya']) ? 'true' : 'false' }},
-        targetKendaraan: null,
+        modalOpen: {{ $errors->any() && in_array($modalTarget, ['tambah_kendaraan', 'edit_kendaraan']) ? 'true' : 'false' }},
+        editData: {{ Illuminate\Support\Js::from($oldEditKendaraan) }},
+        fallback: {{ Illuminate\Support\Js::from($oldTambahKendaraan) }},
+        servisModalOpen: {{ $errors->any() && $modalTarget === 'catat_servis' ? 'true' : 'false' }},
+        targetKendaraan: {{ Illuminate\Support\Js::from($oldTargetServis) }},
         riwayatModalOpen: false,
         riwayatData: null,
         loadingRiwayat: false,
@@ -72,7 +106,7 @@
                 </div>
 
                 @if (auth()->user()->role === 'admin')
-                    <button type="button" @click="modalOpen = true; editData = null"
+                    <button type="button" @click="modalOpen = true; editData = null; fallback = {}"
                         class="px-4 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
                         <x-heroicon-o-plus class="w-4 h-4 stroke-2" />
                         <span>Tambah Kendaraan</span>
@@ -244,6 +278,8 @@
             <form method="POST" enctype="multipart/form-data"
                 :action="editData ? `/transportasi/${editData.kendaraan_id}` : '{{ route('transportasi.store') }}'">
                 @csrf
+                <input type="hidden" name="_modal" :value="editData ? 'edit_kendaraan' : 'tambah_kendaraan'">
+                <input type="hidden" name="_edit_id" :value="editData?.kendaraan_id ?? ''">
                 <template x-if="editData"><input type="hidden" name="_method" value="PUT"></template>
 
                 <div class="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
@@ -256,53 +292,54 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div class="sm:col-span-2">
                                 <x-ui.input label="Nama Kendaraan" name="nama_kendaraan"
-                                    x-bind:value="editData ? editData.nama_kendaraan : ''"
+                                    x-bind:value="editData ? (editData.nama_kendaraan ?? '') : (fallback.nama_kendaraan ?? '')"
                                     placeholder="Contoh: Mobil Operasional Departemen" required />
                             </div>
 
                             <div>
                                 <x-ui.input label="Nomor Polisi (Plat)" name="plat_nomor"
-                                    x-bind:value="editData ? editData.plat_nomor : ''" placeholder="Contoh: F 1057 JH"
+                                    x-bind:value="editData ? (editData.plat_nomor ?? '') : (fallback.plat_nomor ?? '')" placeholder="Contoh: F 1057 JH"
                                     required />
                             </div>
 
                             <div>
-                                <x-ui.select label="Jenis Angkutan" name="jenis_kendaraan" required>
-                                    <option value="Mobil" :selected="editData?.jenis_kendaraan === 'Mobil'">Mobil</option>
-                                    <option value="Bus/Minibus" :selected="editData?.jenis_kendaraan === 'Bus/Minibus'">Minibus / Bus</option>
-                                    <option value="Motor" :selected="editData?.jenis_kendaraan === 'Motor'">Motor</option>
-                                    <option value="Lainnya" :selected="editData?.jenis_kendaraan === 'Lainnya'">Lainnya</option>
+                                <x-ui.select label="Jenis Angkutan" name="jenis_kendaraan"
+                                    x-bind:value="editData ? (editData.jenis_kendaraan ?? 'Mobil') : (fallback.jenis_kendaraan ?? 'Mobil')" required>
+                                    <option value="Mobil">Mobil</option>
+                                    <option value="Bus/Minibus">Minibus / Bus</option>
+                                    <option value="Motor">Motor</option>
+                                    <option value="Lainnya">Lainnya</option>
                                 </x-ui.select>
                             </div>
 
                             <div>
                                 <x-ui.input label="Kode Barang" name="kode_barang"
-                                    x-bind:value="editData ? editData.kode_barang : ''" placeholder="Contoh: 3020102003" />
+                                    x-bind:value="editData ? (editData.kode_barang ?? '') : (fallback.kode_barang ?? '')" placeholder="Contoh: 3020102003" />
                             </div>
 
                             <div>
                                 <x-ui.input label="NUP" name="nup"
-                                    x-bind:value="editData ? editData.nup : ''" placeholder="Contoh: 388" />
+                                    x-bind:value="editData ? (editData.nup ?? '') : (fallback.nup ?? '')" placeholder="Contoh: 388" />
                             </div>
 
                             <div>
                                 <x-ui.input label="Model Kendaraan" name="model_kendaraan"
-                                    x-bind:value="editData ? editData.model_kendaraan : ''" placeholder="Contoh: MPV, Minibus, Sedan" />
+                                    x-bind:value="editData ? (editData.model_kendaraan ?? '') : (fallback.model_kendaraan ?? '')" placeholder="Contoh: MPV, Minibus, Sedan" />
                             </div>
 
                             <div>
                                 <x-ui.input label="Merek / Tipe / Spesifikasi" name="merek_tipe"
-                                    x-bind:value="editData ? editData.merek_tipe : ''" placeholder="Contoh: Toyota Avanza 1.3 G" />
+                                    x-bind:value="editData ? (editData.merek_tipe ?? '') : (fallback.merek_tipe ?? '')" placeholder="Contoh: Toyota Avanza 1.3 G" />
                             </div>
 
                             <div>
                                 <x-ui.input label="No. Rangka" name="no_rangka"
-                                    x-bind:value="editData ? editData.no_rangka : ''" placeholder="Nomor rangka mesin" />
+                                    x-bind:value="editData ? (editData.no_rangka ?? '') : (fallback.no_rangka ?? '')" placeholder="Nomor rangka mesin" />
                             </div>
 
                             <div>
                                 <x-ui.input label="No. Mesin" name="no_mesin"
-                                    x-bind:value="editData ? editData.no_mesin : ''" placeholder="Nomor blok mesin" />
+                                    x-bind:value="editData ? (editData.no_mesin ?? '') : (fallback.no_mesin ?? '')" placeholder="Nomor blok mesin" />
                             </div>
 
                             <div class="sm:col-span-2">
@@ -323,23 +360,23 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
                                 <x-ui.input type="number" label="Tahun Perolehan" name="tahun_perolehan"
-                                    x-bind:value="editData ? editData.tahun_perolehan : ''" placeholder="Contoh: 2019"
+                                    x-bind:value="editData ? (editData.tahun_perolehan ?? '') : (fallback.tahun_perolehan ?? '')" placeholder="Contoh: 2019"
                                     min="1980" max="{{ date('Y') + 1 }}" />
                             </div>
 
                             <div>
                                 <x-ui.input label="Sumber Dana" name="sumber_dana"
-                                    x-bind:value="editData ? editData.sumber_dana : 'DM'" placeholder="Contoh: DM, BOPTN" />
+                                    x-bind:value="editData ? (editData.sumber_dana ?? '') : (fallback.sumber_dana ?? 'DM')" placeholder="Contoh: DM, BOPTN" />
                             </div>
 
                             <div>
                                 <x-ui.input type="number" label="Harga Perolehan (Rp)" name="harga_perolehan"
-                                    x-bind:value="editData ? editData.harga_perolehan : ''" placeholder="Contoh: 250000000" min="0" />
+                                    x-bind:value="editData ? (editData.harga_perolehan ?? '') : (fallback.harga_perolehan ?? '')" placeholder="Contoh: 250000000" min="0" />
                             </div>
 
                             <div>
                                 <x-ui.input type="number" label="Masa Manfaat (Tahun)" name="masa_manfaat"
-                                    x-bind:value="editData ? (editData.masa_manfaat || 7) : 7" min="1" max="30" />
+                                    x-bind:value="editData ? (editData.masa_manfaat || 7) : (fallback.masa_manfaat || 7)" min="1" max="30" />
                             </div>
                         </div>
                     </div>
@@ -352,44 +389,46 @@
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <x-ui.select label="Kondisi Fisik" name="kondisi" required>
-                                    <option value="Baik" :selected="editData?.kondisi === 'Baik'">B (Baik)</option>
-                                    <option value="Rusak Ringan" :selected="editData?.kondisi === 'Rusak Ringan'">RR (Rusak Ringan)</option>
-                                    <option value="Rusak Berat" :selected="editData?.kondisi === 'Rusak Berat'">RB (Rusak Berat)</option>
+                                <x-ui.select label="Kondisi Fisik" name="kondisi"
+                                    x-bind:value="editData ? (editData.kondisi ?? 'Baik') : (fallback.kondisi ?? 'Baik')" required>
+                                    <option value="Baik">B (Baik)</option>
+                                    <option value="Rusak Ringan">RR (Rusak Ringan)</option>
+                                    <option value="Rusak Berat">RB (Rusak Berat)</option>
                                 </x-ui.select>
                             </div>
 
                             <div>
-                                <x-ui.select label="Status Operasional" name="status" required>
-                                    <option value="Tersedia" :selected="editData?.status === 'Tersedia'">Tersedia</option>
-                                    <option value="Digunakan" :selected="editData?.status === 'Digunakan'">Digunakan</option>
-                                    <option value="Dalam Perawatan" :selected="editData?.status === 'Dalam Perawatan'">Dalam Perawatan</option>
+                                <x-ui.select label="Status Operasional" name="status"
+                                    x-bind:value="editData ? (editData.status ?? 'Tersedia') : (fallback.status ?? 'Tersedia')" required>
+                                    <option value="Tersedia">Tersedia</option>
+                                    <option value="Digunakan">Digunakan</option>
+                                    <option value="Dalam Perawatan">Dalam Perawatan</option>
                                 </x-ui.select>
                             </div>
 
                             <div>
                                 <x-ui.input label="Penanggung Jawab / Driver" name="penanggung_jawab"
-                                    x-bind:value="editData ? editData.penanggung_jawab : ''" placeholder="Nama staf driver" />
+                                    x-bind:value="editData ? (editData.penanggung_jawab ?? '') : (fallback.penanggung_jawab ?? '')" placeholder="Nama staf driver" />
                             </div>
 
                             <div>
                                 <x-ui.input type="number" label="Interval Servis (Bulan)" name="interval_servis_bulan"
-                                    x-bind:value="editData ? editData.interval_servis_bulan : 6" min="1" max="36" required />
+                                    x-bind:value="editData ? (editData.interval_servis_bulan ?? 6) : (fallback.interval_servis_bulan ?? 6)" min="1" max="36" required />
                             </div>
 
                             <div>
                                 <x-ui.input type="date" label="Tanggal Servis Terakhir" name="tanggal_servis_terakhir"
-                                    x-bind:value="editData ? (editData.tanggal_servis_terakhir ? editData.tanggal_servis_terakhir.substring(0,10) : '') : ''" />
+                                    x-bind:value="editData ? (editData.tanggal_servis_terakhir ? editData.tanggal_servis_terakhir.substring(0,10) : '') : (fallback.tanggal_servis_terakhir ?? '')" />
                             </div>
 
                             <div>
                                 <x-ui.input type="date" label="Pajak STNK Tahunan" name="tanggal_pajak_stnk"
-                                    x-bind:value="editData ? (editData.tanggal_pajak_stnk ? editData.tanggal_pajak_stnk.substring(0,10) : '') : ''" />
+                                    x-bind:value="editData ? (editData.tanggal_pajak_stnk ? editData.tanggal_pajak_stnk.substring(0,10) : '') : (fallback.tanggal_pajak_stnk ?? '')" />
                             </div>
 
                             <div class="sm:col-span-2">
                                 <label class="block text-xs font-semibold text-[#495465] mb-1">Keterangan Tambahan</label>
-                                <textarea name="keterangan" rows="2" x-bind:value="editData ? editData.keterangan : ''"
+                                <textarea name="keterangan" rows="2" x-bind:value="editData ? (editData.keterangan ?? '') : (fallback.keterangan ?? '')"
                                     class="w-full text-xs rounded-xl border border-[#E9EFEF] px-3.5 py-2.5 text-[#0A0E2E] focus:outline-hidden focus:border-[#ffa916] bg-white placeholder-[#6C7E75]"
                                     placeholder="Catatan tambahan kondisi kendaraan..."></textarea>
                             </div>
@@ -427,43 +466,48 @@
                 </button>
             </div>
 
+            @php $isServisOld = $modalTarget === 'catat_servis'; @endphp
             <form method="POST"
                 :action="targetKendaraan ? `/transportasi/${targetKendaraan.kendaraan_id}/servis` : '#'">
                 @csrf
+                <input type="hidden" name="_modal" value="catat_servis">
+                <input type="hidden" name="_kendaraan_id" :value="targetKendaraan?.kendaraan_id ?? ''">
+                <input type="hidden" name="_kendaraan_nama" :value="targetKendaraan?.nama_kendaraan ?? ''">
+                <input type="hidden" name="_kendaraan_plat" :value="targetKendaraan?.plat_nomor ?? ''">
                 <div class="space-y-3.5">
                     <div>
-                        <x-ui.input type="date" label="Tanggal Servis" name="tanggal_servis" value="{{ date('Y-m-d') }}" required />
+                        <x-ui.input type="date" label="Tanggal Servis" name="tanggal_servis" value="{{ $isServisOld ? old('tanggal_servis', date('Y-m-d')) : date('Y-m-d') }}" required />
                     </div>
 
                     <div>
                         <x-ui.select label="Jenis Tindakan Servis" name="jenis_servis" required>
-                            <option value="Servis Rutin">Servis Rutin Berkala</option>
-                            <option value="Ganti Oli">Ganti Oli & Filter</option>
-                            <option value="Perbaikan Mesin">Perbaikan Mesin / Transmisi</option>
-                            <option value="Ganti Ban/Aki">Ganti Ban / Aki</option>
-                            <option value="Uji Emisi / KIR">Uji Emisi / KIR</option>
-                            <option value="Lainnya">Lainnya</option>
+                            <option value="Servis Rutin" @selected($isServisOld && old('jenis_servis') === 'Servis Rutin')>Servis Rutin Berkala</option>
+                            <option value="Ganti Oli" @selected($isServisOld && old('jenis_servis') === 'Ganti Oli')>Ganti Oli & Filter</option>
+                            <option value="Perbaikan Mesin" @selected($isServisOld && old('jenis_servis') === 'Perbaikan Mesin')>Perbaikan Mesin / Transmisi</option>
+                            <option value="Ganti Ban/Aki" @selected($isServisOld && old('jenis_servis') === 'Ganti Ban/Aki')>Ganti Ban / Aki</option>
+                            <option value="Uji Emisi / KIR" @selected($isServisOld && old('jenis_servis') === 'Uji Emisi / KIR')>Uji Emisi / KIR</option>
+                            <option value="Lainnya" @selected($isServisOld && old('jenis_servis') === 'Lainnya')>Lainnya</option>
                         </x-ui.select>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <x-ui.input type="number" label="Kilometer (Odometer)" name="odometer_km" placeholder="Contoh: 45000" min="0" />
+                            <x-ui.input type="number" label="Kilometer (Odometer)" name="odometer_km" value="{{ $isServisOld ? old('odometer_km') : '' }}" placeholder="Contoh: 45000" min="0" />
                         </div>
                         <div>
-                            <x-ui.input type="number" label="Biaya Servis (Rp)" name="biaya" placeholder="0" min="0" />
+                            <x-ui.input type="number" label="Biaya Servis (Rp)" name="biaya" value="{{ $isServisOld ? old('biaya') : '' }}" placeholder="0" min="0" />
                         </div>
                     </div>
 
                     <div>
-                        <x-ui.input label="Bengkel Pelaksana" name="bengkel_pelaksana" placeholder="Nama bengkel resmi / rekanan" />
+                        <x-ui.input label="Bengkel Pelaksana" name="bengkel_pelaksana" value="{{ $isServisOld ? old('bengkel_pelaksana') : '' }}" placeholder="Nama bengkel resmi / rekanan" />
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-[#495465] mb-1">Catatan Pekerjaan / Suku Cadang</label>
                         <textarea name="catatan" rows="2"
                             class="w-full text-xs rounded-xl border border-[#E9EFEF] px-3.5 py-2.5 text-[#0A0E2E] focus:outline-hidden focus:border-[#ffa916] bg-white placeholder-[#6C7E75]"
-                            placeholder="Rincian perbaikan atau pergantian sparepart..."></textarea>
+                            placeholder="Rincian perbaikan atau pergantian sparepart...">{{ $isServisOld ? old('catatan') : '' }}</textarea>
                     </div>
                 </div>
 

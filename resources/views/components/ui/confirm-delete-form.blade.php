@@ -9,9 +9,13 @@
         {{ $slot }}
     </button>
 
-    <div x-show="open" x-cloak x-transition.opacity class="fixed inset-0 bg-[#0A0E2E]/60 backdrop-blur-md flex items-center justify-center z-50 p-4"
+    <div x-show="open" x-cloak x-transition.opacity
+        role="alertdialog"
+        aria-modal="true"
+        @keydown.escape.window="open = false"
+        class="fixed inset-0 bg-[#0A0E2E]/60 backdrop-blur-md flex items-center justify-center z-50 p-4"
         @click.self="open = false">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 transform transition-all border border-[#E9EFEF] text-left whitespace-normal">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 transform transition-all border border-[#E9EFEF] text-left whitespace-normal overscroll-contain">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
                     <x-heroicon-o-exclamation-triangle class="w-5 h-5" />

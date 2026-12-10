@@ -107,6 +107,7 @@
                     <x-heroicon-o-magnifying-glass class="w-4 h-4 text-[#6C7E75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input type="text" name="cari" id="inputCari" value="{{ request('cari') }}" 
                         placeholder="Cari objek, nama peminjam, keperluan..."
+                        aria-label="Cari objek, nama peminjam, atau keperluan"
                         x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full pl-10 pr-4 py-2.5 text-xs bg-[#FDFDFD] border border-[#E9EFEF] rounded-xl text-[#0A0E2E] placeholder-[#9EA9B9] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" />
                 </div>
@@ -114,7 +115,7 @@
                 <!-- Dropdown Status, Jenis & Reset -->
                 <div class="flex flex-wrap items-center gap-2.5">
                     <div class="w-full sm:w-48">
-                        <select name="status" id="selectStatus" x-on:change="terapkanFilter()"
+                        <select name="status" id="selectStatus" aria-label="Filter status peminjaman" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Status ({{ $totalSemua }})</option>
                             @foreach (['Diajukan', 'Disetujui', 'Dikembalikan', 'Ditolak'] as $st)
@@ -126,7 +127,7 @@
                     </div>
 
                     <div class="w-full sm:w-48">
-                        <select name="jenis" id="selectJenis" x-on:change="terapkanFilter()"
+                        <select name="jenis" id="selectJenis" aria-label="Filter jenis peminjaman" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Jenis Peminjaman</option>
                             <option value="Ruangan" @selected(request('jenis') === 'Ruangan')>Ruangan</option>

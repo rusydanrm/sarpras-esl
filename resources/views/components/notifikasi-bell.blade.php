@@ -11,6 +11,9 @@
 
     <div x-data="{ open: false }" class="relative">
         <button @click="open = !open"
+            type="button"
+            aria-label="Notifikasi Pemeliharaan"
+            :aria-expanded="open.toString()"
             class="relative w-10 h-10 rounded-xl border border-[#E9EFEF] bg-white hover:bg-[#F4F6F5] flex items-center justify-center text-slate-600 hover:text-slate-900 transition-all cursor-pointer shadow-[0_2px_6px_rgba(11,19,15,0.02)]"
             title="Notifikasi Pemeliharaan">
             <x-heroicon-o-bell class="w-5 h-5" />

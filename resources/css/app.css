@@ -380,3 +380,12 @@
 .badge-table.accent::before {
     background-color: #ffa916;
 }
+
+.badge-table.info {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: #1D4ED8;
+    border: 1px solid rgba(59, 130, 246, 0.25);
+}
+.badge-table.info::before {
+    background-color: #3B82F6;
+}

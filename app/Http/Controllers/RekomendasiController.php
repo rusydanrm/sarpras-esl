@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\Gedung;
 use App\Models\JenisBarang;
+use App\Models\Pemeliharaan;
+use App\Models\Pengajuan;
 use App\Models\Ruangan;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Exports\RekomendasiBarangExport;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel as ExcelFacade;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -20,101 +21,52 @@ class RekomendasiController extends Controller
     {
         $filter = $request->only(['gedung_id', 'jenis_id', 'kondisi', 'usia_min', 'q']);
 
-        // Ambil semua barang untuk KPI & monitoring
-        $allItems = Barang::with([
+        $preview = Barang::with([
             'ruangan.gedung',
             'ruangan.koordinator',
             'jenis',
             'pemeliharaan.teknisi',
-            'pemeliharaan.vendor'
-        ])->get();
-
-        // Hitung Metrik Monitoring & Pemeliharaan (MR KPI)
-        $totalAset = $allItems->count();
-        $totalUnit = $allItems->sum('jumlah');
-        $totalBaik = (int) $allItems->sum('kondisi_baik');
-        $totalRusakRingan = (int) $allItems->sum('kondisi_rusak_ringan');
-        $totalRusakBerat = (int) $allItems->sum('kondisi_rusak_berat');
-        $totalPerluPerbaikan = $totalRusakRingan + $totalRusakBerat;
-        $totalBiayaServis = $allItems->sum(fn($b) => $b->pemeliharaan->sum('biaya'));
-        $totalRiwayatServis = $allItems->sum(fn($b) => $b->pemeliharaan->count());
-
-        // Terapkan filter pada collection
-        $filteredItems = $allItems;
-
-        if (!empty($filter['gedung_id'])) {
-            $filteredItems = $filteredItems->filter(function ($b) use ($filter) {
-                return $b->ruangan?->gedung_id == $filter['gedung_id'];
-            });
-        }
-
-        if (!empty($filter['jenis_id'])) {
-            $filteredItems = $filteredItems->filter(function ($b) use ($filter) {
-                return $b->jenis_id == $filter['jenis_id'];
-            });
-        }
-
-        if (!empty($filter['kondisi'])) {
-            $k = $filter['kondisi'];
-            $filteredItems = $filteredItems->filter(function ($b) use ($k) {
-                if ($k === 'Baik') return $b->kondisi_baik > 0;
-                if ($k === 'Rusak Ringan') return $b->kondisi_rusak_ringan > 0;
-                if ($k === 'Rusak Berat') return $b->kondisi_rusak_berat > 0;
-                if ($k === 'Perlu Perbaikan') return ($b->kondisi_rusak_ringan + $b->kondisi_rusak_berat) > 0;
-                return true;
-            });
-        }
-
-        if (!empty($filter['usia_min'])) {
-            $usiaMin = (int) $filter['usia_min'];
-            $filteredItems = $filteredItems->filter(function ($b) use ($usiaMin) {
-                return ($b->usia_tahun ?? 0) >= $usiaMin;
-            });
-        }
-
-        if (!empty($filter['q'])) {
-            $keyword = strtolower($filter['q']);
-            $filteredItems = $filteredItems->filter(function ($b) use ($keyword) {
-                return str_contains(strtolower($b->nama_barang), $keyword)
-                    || str_contains(strtolower($b->kode_barang ?? ''), $keyword)
-                    || str_contains(strtolower($b->nup ?? ''), $keyword)
-                    || str_contains(strtolower($b->merek_tipe ?? ''), $keyword)
-                    || str_contains(strtolower($b->ruangan?->nama_ruang ?? ''), $keyword);
-            });
-        }
-
-        // Urutkan: Barang rusak berat/ringan di atas, lalu nama_barang
-        $sortedItems = $filteredItems->sortBy([
-            fn($a, $b) => ($b->kondisi_rusak_berat + $b->kondisi_rusak_ringan) <=> ($a->kondisi_rusak_berat + $a->kondisi_rusak_ringan),
-            fn($a, $b) => strcmp($a->nama_barang, $b->nama_barang),
-        ])->values();
-
-        // Pagination manual untuk collection
-        $perPage = 10;
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $currentItems = $sortedItems->slice(($currentPage - 1) * $perPage, $perPage)->values();
-        $preview = new LengthAwarePaginator(
-            $currentItems,
-            $sortedItems->count(),
-            $perPage,
-            $currentPage,
-            ['path' => route('rekomendasi.index'), 'query' => $request->query()]
-        );
-
-        $gedungList = Gedung::orderBy('nama_gedung')->get();
-        $jenisList = JenisBarang::orderBy('nama_jenis')->get();
-        $barangList = Barang::with('ruangan')->orderBy('nama_barang')->get();
-        $vendorList = \App\Models\Vendor::orderBy('nama_vendor')->get();
-        $teknisiList = \App\Models\User::where('role', 'teknisi')->where('status', 'aktif')->orderBy('nama')->get();
-        $pengajuanSelesai = \App\Models\Pengajuan::where('status', 'Selesai')
-            ->whereIn('jenis_pengajuan', ['Perbaikan', 'Pemeliharaan', 'Penggantian'])
-            ->whereDoesntHave('pemeliharaan')
-            ->with('barang')
-            ->get();
+            'pemeliharaan.vendor',
+        ])
+            ->filter($filter)
+            ->orderByRaw('(kondisi_rusak_berat + kondisi_rusak_ringan) DESC')
+            ->orderBy('nama_barang')
+            ->paginate(10)
+            ->withQueryString();
 
         if ($request->ajax()) {
             return view('rekomendasi._table', compact('preview'));
         }
+
+        // Hitung Metrik Monitoring & Pemeliharaan (MR KPI) langsung via SQL agregat
+        $kpi = Barang::selectRaw('COUNT(*) as total_aset, COALESCE(SUM(jumlah), 0) as total_unit, COALESCE(SUM(kondisi_baik), 0) as total_baik, COALESCE(SUM(kondisi_rusak_ringan), 0) as total_rr, COALESCE(SUM(kondisi_rusak_berat), 0) as total_rb')->first();
+        $totalAset = (int) ($kpi->total_aset ?? 0);
+        $totalUnit = (int) ($kpi->total_unit ?? 0);
+        $totalBaik = (int) ($kpi->total_baik ?? 0);
+        $totalRusakRingan = (int) ($kpi->total_rr ?? 0);
+        $totalRusakBerat = (int) ($kpi->total_rb ?? 0);
+        $totalPerluPerbaikan = $totalRusakRingan + $totalRusakBerat;
+
+        $servisStats = Pemeliharaan::whereHas('barang')
+            ->selectRaw('COUNT(*) as total_riwayat, COALESCE(SUM(biaya), 0) as total_biaya')
+            ->first();
+        $totalBiayaServis = (float) ($servisStats->total_biaya ?? 0);
+        $totalRiwayatServis = (int) ($servisStats->total_riwayat ?? 0);
+
+        $gedungList = Gedung::orderBy('nama_gedung')->get();
+        $jenisList = JenisBarang::orderBy('nama_jenis')->get();
+
+        $bolehKelolaServis = in_array(auth()->user()->role, ['admin', 'teknisi']);
+        $barangList = $bolehKelolaServis ? Barang::with('ruangan')->orderBy('nama_barang')->get() : collect();
+        $vendorList = $bolehKelolaServis ? Vendor::orderBy('nama_vendor')->get() : collect();
+        $teknisiList = $bolehKelolaServis ? User::where('role', 'teknisi')->where('status', 'aktif')->orderBy('nama')->get() : collect();
+        $pengajuanSelesai = $bolehKelolaServis
+            ? Pengajuan::where('status', 'Selesai')
+                ->whereIn('jenis_pengajuan', ['Perbaikan', 'Pemeliharaan', 'Penggantian'])
+                ->whereDoesntHave('pemeliharaan')
+                ->with('barang')
+                ->get()
+            : collect();
 
         return view('rekomendasi.index', compact(
             'preview',
@@ -138,7 +90,7 @@ class RekomendasiController extends Controller
 
     public function eksporExcel(Request $request)
     {
-        $filter = $request->only(['gedung_id', 'jenis_id', 'kondisi', 'usia_min', 'q']);
+        $filter = $request->only(['gedung_id', 'jenis_id', 'kondisi', 'usia_min', 'q', 'barang_id']);
 
         return ExcelFacade::download(
             new RekomendasiBarangExport($filter),
@@ -148,7 +100,7 @@ class RekomendasiController extends Controller
 
     public function eksporPdf(Request $request)
     {
-        $filter = $request->only(['gedung_id', 'jenis_id', 'kondisi', 'usia_min', 'q']);
+        $filter = $request->only(['gedung_id', 'jenis_id', 'kondisi', 'usia_min', 'q', 'barang_id']);
 
         $export = new RekomendasiBarangExport($filter);
         $data = $export->collection();

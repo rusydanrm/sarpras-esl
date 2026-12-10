@@ -15,6 +15,9 @@
 @endphp
 
 <div x-show="{{ $open }}" x-cloak
+    role="dialog"
+    aria-modal="true"
+    @keydown.escape.window="{{ $open }} = false"
     x-transition:enter="transition ease-out duration-250"
     x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100"
@@ -31,12 +34,12 @@
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-95 translate-y-1"
         @click.away="{{ $open }} = false"
-        class="bg-white rounded-2xl w-full {{ $width }} p-6 max-h-[90vh] overflow-y-auto whitespace-normal text-left shadow-2xl border border-[#E9EFEF]">
+        class="bg-white rounded-2xl w-full {{ $width }} p-6 max-h-[90vh] overflow-y-auto overscroll-contain whitespace-normal text-left shadow-2xl border border-[#E9EFEF]">
         
         @if ($title)
             <div class="flex items-center justify-between mb-5 pb-3 border-b border-[#E9EFEF]">
                 <h2 class="text-base font-bold text-slate-900 -tracking-tight">{{ $title }}</h2>
-                <button @click="{{ $open }} = false" type="button"
+                <button @click="{{ $open }} = false" type="button" aria-label="Tutup modal"
                     class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-[#F4F6F5] transition-all duration-100 active:scale-95 cursor-pointer">
                     <x-heroicon-o-x-mark class="w-5 h-5" />
                 </button>

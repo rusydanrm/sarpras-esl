@@ -18,6 +18,10 @@
 
 <body
     class="bg-[#F4F6F5] text-[#0B130F] font-['Plus_Jakarta_Sans',sans-serif] antialiased selection:bg-[#120F8B] selection:text-white">
+    <a href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#0A0E2E] focus:text-white focus:px-4 focus:py-2 focus:rounded-xl focus:text-xs focus:font-bold focus:shadow-lg">
+        Loncat ke konten utama
+    </a>
     <div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
 
         <!-- Mobile Backdrop -->
@@ -40,8 +44,8 @@
                     <img src="{{ asset('images/logo_esl.png') }}" alt="Logo Departemen ESL"
                         class="h-9 sm:h-10 w-auto max-w-[200px] object-contain pointer-events-none group-hover:opacity-90 transition-opacity">
                 </a>
-                <button @click="sidebarOpen = false"
-                    class="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors">✕</button>
+                <button type="button" @click="sidebarOpen = false" aria-label="Tutup menu"
+                    class="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">✕</button>
             </div>
 
             <!-- Navigation Menu (Categorized ala Spark Admin) -->
@@ -126,7 +130,8 @@
             <!-- Bottom Profile Card (Spark Admin Style) -->
             <div class="p-4 border-t border-white/10 shrink-0 bg-black/20">
                 <div class="bg-white/[0.05] border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2.5 min-w-0">
+                    <a href="{{ route('profile.edit') }}" @click="sidebarOpen = false" title="Edit Profil"
+                        class="flex items-center gap-2.5 min-w-0 flex-1 rounded-xl hover:opacity-90 transition-opacity">
                         <div class="w-9 h-9 rounded-xl bg-[#ffa916]/15 text-[#ffa916] border border-[#ffa916]/30 flex items-center justify-center text-sm font-bold shrink-0">
                             {{ strtoupper(substr($user->nama, 0, 1)) }}
                         </div>
@@ -136,11 +141,12 @@
                                 {{ str_replace('_', '/', $user->role) }}
                             </div>
                         </div>
-                    </div>
+                    </a>
                     <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                         @csrf
                         <button type="submit"
                             title="Keluar"
+                            aria-label="Keluar"
                             class="w-8 h-8 rounded-lg flex items-center justify-center text-rose-400 hover:text-white hover:bg-rose-500/20 transition-all active:scale-95 cursor-pointer">
                             <x-heroicon-o-arrow-right-on-rectangle class="w-4 h-4" />
                         </button>
@@ -155,7 +161,7 @@
             <header class="h-20 flex items-center justify-between px-6 md:px-8 bg-white/90 backdrop-blur-md border-b border-[#E9EFEF] sticky top-0 z-30 shrink-0">
                 <div class="flex items-center gap-3">
                     <!-- Mobile Sidebar Toggle -->
-                    <button @click="sidebarOpen = true"
+                    <button type="button" @click="sidebarOpen = true" aria-label="Buka menu"
                         class="md:hidden w-10 h-10 rounded-xl border border-[#E9EFEF] flex items-center justify-center text-slate-600 hover:bg-[#F4F6F5] text-lg cursor-pointer">
                         ☰
                     </button>
@@ -163,8 +169,9 @@
 
                 <div class="flex items-center gap-3">
                     <!-- Fullscreen Toggle -->
-                    <button onclick="if(!document.fullscreenElement){document.documentElement.requestFullscreen();}else{document.exitFullscreen();}"
+                    <button type="button" onclick="if(!document.fullscreenElement){document.documentElement.requestFullscreen();}else{document.exitFullscreen();}"
                         class="w-10 h-10 rounded-xl border border-[#E9EFEF] bg-white hover:bg-[#F4F6F5] flex items-center justify-center text-slate-600 hover:text-slate-900 transition-all shadow-[0_2px_6px_rgba(11,19,15,0.02)] cursor-pointer"
+                        aria-label="Layar Penuh"
                         title="Layar Penuh">
                         <x-heroicon-o-arrows-pointing-out class="w-4 h-4" />
                     </button>
@@ -173,7 +180,8 @@
                     <x-notifikasi-bell />
 
                     <!-- User Profile Pill (Spark Admin Style) -->
-                    <div class="hidden sm:flex items-center gap-2.5 pl-3 border-l border-[#E9EFEF]">
+                    <a href="{{ route('profile.edit') }}" title="Edit Profil"
+                        class="hidden sm:flex items-center gap-2.5 pl-3 border-l border-[#E9EFEF] hover:opacity-80 transition-opacity">
                         <div class="w-9 h-9 rounded-full bg-[#120F8B] text-white flex items-center justify-center text-xs font-bold shadow-sm">
                             {{ strtoupper(substr($user->nama, 0, 1)) }}
                         </div>
@@ -183,12 +191,12 @@
                                 {{ str_replace('_', '/', $user->role) }}
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
             </header>
 
             <!-- Main Content Container -->
-            <main class="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
+            <main id="main-content" class="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
                 {{ $slot }}
             </main>
         </div>

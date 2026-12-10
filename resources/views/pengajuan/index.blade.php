@@ -104,7 +104,7 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <!-- Filter Status -->
                     <div class="w-full sm:w-52">
-                        <select name="status" id="selectStatus" x-on:change="terapkanFilter()"
+                        <select name="status" id="selectStatus" aria-label="Filter status pengajuan" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Status ({{ $totalSemua }})</option>
                             @foreach (['Diajukan', 'Diverifikasi', 'Disetujui', 'Diproses', 'Selesai', 'Ditolak'] as $st)
@@ -117,7 +117,7 @@
 
                     <!-- Filter Jenis Pengajuan -->
                     <div class="w-full sm:w-56">
-                        <select name="jenis" id="selectJenis" x-on:change="terapkanFilter()"
+                        <select name="jenis" id="selectJenis" aria-label="Filter jenis pengajuan" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Jenis Pengajuan</option>
                             @foreach (['Pengadaan', 'Perbaikan', 'Pemeliharaan', 'Penggantian'] as $j)

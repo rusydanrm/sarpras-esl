@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kendaraan;
+use App\Models\Notifikasi;
 use App\Models\ServisKendaraan;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class TransportasiController extends Controller
@@ -14,40 +16,27 @@ class TransportasiController extends Controller
     {
         $filter = $request->only(['q', 'jenis_kendaraan', 'status', 'status_servis']);
 
-        $allKendaraan = Kendaraan::with(['servis.user'])->orderBy('nama_kendaraan')->get();
-
-        // Hitung Ringkasan KPI
-        $totalKendaraan = $allKendaraan->count();
-        $kendaraanTersedia = $allKendaraan->where('status', 'Tersedia')->count();
-        $kendaraanPerluServis = $allKendaraan->filter(function ($k) {
-            return in_array($k->status_servis['prioritas'], [1, 2]);
-        })->count();
-        $totalBiayaServisTahunIni = ServisKendaraan::whereYear('tanggal_servis', now()->year)->sum('biaya');
-
-        // Filter data
-        $filtered = $allKendaraan;
+        $query = Kendaraan::with(['servis.user']);
 
         if (!empty($filter['q'])) {
-            $keyword = strtolower($filter['q']);
-            $filtered = $filtered->filter(function ($k) use ($keyword) {
-                return str_contains(strtolower($k->nama_kendaraan), $keyword)
-                    || str_contains(strtolower($k->plat_nomor), $keyword)
-                    || str_contains(strtolower($k->merek_tipe ?? ''), $keyword)
-                    || str_contains(strtolower($k->penanggung_jawab ?? ''), $keyword);
+            $kw = $filter['q'];
+            $query->where(function ($q) use ($kw) {
+                $q->where('nama_kendaraan', 'like', "%{$kw}%")
+                    ->orWhere('plat_nomor', 'like', "%{$kw}%")
+                    ->orWhere('merek_tipe', 'like', "%{$kw}%")
+                    ->orWhere('penanggung_jawab', 'like', "%{$kw}%");
             });
         }
 
         if (!empty($filter['jenis_kendaraan'])) {
-            $filtered = $filtered->filter(function ($k) use ($filter) {
-                return $k->jenis_kendaraan === $filter['jenis_kendaraan'];
-            });
+            $query->where('jenis_kendaraan', $filter['jenis_kendaraan']);
         }
 
         if (!empty($filter['status'])) {
-            $filtered = $filtered->filter(function ($k) use ($filter) {
-                return $k->status === $filter['status'];
-            });
+            $query->where('status', $filter['status']);
         }
+
+        $filtered = $query->orderBy('nama_kendaraan')->get();
 
         if (!empty($filter['status_servis'])) {
             $filtered = $filtered->filter(function ($k) use ($filter) {
@@ -75,6 +64,13 @@ class TransportasiController extends Controller
         if ($request->ajax()) {
             return view('transportasi._table', compact('kendaraanList'));
         }
+
+        // Hitung Ringkasan KPI dengan query ringan (tanpa memuat relasi servis semua armada)
+        $allMeta = Kendaraan::get(['kendaraan_id', 'status', 'tanggal_servis_terakhir', 'interval_servis_bulan', 'tgl_perolehan', 'tahun_perolehan', 'created_at']);
+        $totalKendaraan = $allMeta->count();
+        $kendaraanTersedia = $allMeta->where('status', 'Tersedia')->count();
+        $kendaraanPerluServis = $allMeta->filter(fn ($k) => in_array($k->status_servis['prioritas'], [1, 2]))->count();
+        $totalBiayaServisTahunIni = ServisKendaraan::whereYear('tanggal_servis', now()->year)->sum('biaya');
 
         return view('transportasi.index', compact(
             'kendaraanList',
@@ -207,12 +203,19 @@ class TransportasiController extends Controller
             'catatan' => 'nullable|string|max:1000',
         ]);
 
-        ServisKendaraan::create([
-            ...$validated,
-            'kendaraan_id' => $kendaraan->kendaraan_id,
-            'user_id' => auth()->id(),
-            'biaya' => $validated['biaya'] ?? 0,
-        ]);
+        DB::transaction(function () use ($validated, $kendaraan) {
+            ServisKendaraan::create([
+                ...$validated,
+                'kendaraan_id' => $kendaraan->kendaraan_id,
+                'user_id' => auth()->id(),
+                'biaya' => $validated['biaya'] ?? 0,
+            ]);
+
+            Notifikasi::where('kendaraan_id', $kendaraan->kendaraan_id)
+                ->where('tipe', 'servis_kendaraan')
+                ->where('sudah_dibaca', false)
+                ->update(['sudah_dibaca' => true]);
+        });
 
         return back()->with('success', "Servis kendaraan {$kendaraan->nama_kendaraan} ({$kendaraan->plat_nomor}) berhasil dicatat.");
     }

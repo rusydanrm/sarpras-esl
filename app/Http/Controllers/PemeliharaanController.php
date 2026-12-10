@@ -4,10 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Pemeliharaan;
 use App\Models\Barang;
-use App\Models\Vendor;
-use App\Models\User;
-use App\Models\Pengajuan;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PemeliharaanController extends Controller
 {
@@ -32,25 +31,32 @@ class PemeliharaanController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        Pemeliharaan::create($validated);
-
-        // Update tanggal servis terakhir di barang, dasar hitung jadwal berikutnya
-        $barang = Barang::find($validated['barang_id']);
-        if ($validated['tanggal_tindakan'] >= ($barang->tanggal_pemeliharaan_terakhir ?? '0000-00-00')) {
-            $barang->update(['tanggal_pemeliharaan_terakhir' => $validated['tanggal_tindakan']]);
+        if (empty($validated['teknisi_id']) && auth()->user()->role === 'teknisi') {
+            $validated['teknisi_id'] = auth()->id();
         }
 
-        // Barang yang baru diservis otomatis kondisinya jadi Baik lagi
-        if (in_array($validated['jenis_tindakan'], ['Perbaikan', 'Penggantian'])) {
-            $barang->update([
-                'kondisi_baik' => $barang->jumlah,
-                'kondisi_rusak_ringan' => 0,
-                'kondisi_rusak_berat' => 0,
-            ]);
-        }
+        DB::transaction(function () use ($validated) {
+            Pemeliharaan::create($validated);
 
-        // Tandai notifikasi jadwal untuk barang ini sudah selesai ditindaklanjuti
-        $barang->notifikasi()->where('sudah_dibaca', false)->update(['sudah_dibaca' => true]);
+            // Update tanggal servis terakhir di barang, dasar hitung jadwal berikutnya
+            $barang = Barang::where('barang_id', $validated['barang_id'])->lockForUpdate()->firstOrFail();
+            $tglTindakan = Carbon::parse($validated['tanggal_tindakan']);
+            if (!$barang->tanggal_pemeliharaan_terakhir || $tglTindakan->gte($barang->tanggal_pemeliharaan_terakhir)) {
+                $barang->update(['tanggal_pemeliharaan_terakhir' => $validated['tanggal_tindakan']]);
+            }
+
+            // Barang yang baru diservis otomatis kondisinya jadi Baik lagi
+            if (in_array($validated['jenis_tindakan'], ['Perbaikan', 'Penggantian'], true)) {
+                $barang->update([
+                    'kondisi_baik' => $barang->jumlah,
+                    'kondisi_rusak_ringan' => 0,
+                    'kondisi_rusak_berat' => 0,
+                ]);
+            }
+
+            // Tandai notifikasi jadwal untuk barang ini sudah selesai ditindaklanjuti
+            $barang->notifikasi()->where('sudah_dibaca', false)->update(['sudah_dibaca' => true]);
+        });
 
         return redirect()->route('rekomendasi.index')->with('success', 'Riwayat pemeliharaan / servis berhasil dicatat.');
     }

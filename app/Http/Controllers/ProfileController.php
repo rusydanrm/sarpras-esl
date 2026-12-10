@@ -55,15 +55,17 @@ class ProfileController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
+        Auth::logout();
+
         try {
             $user->delete();
         } catch (\Illuminate\Database\QueryException $e) {
+            Auth::login($user);
+
             return back()->withErrors([
                 'password' => 'Akun tidak dapat dihapus karena masih tertaut dengan riwayat pengajuan, peminjaman, atau impor. Hubungi Admin untuk menonaktifkan akun.',
             ], 'userDeletion');
         }
-
-        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

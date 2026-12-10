@@ -81,19 +81,16 @@
                             <div class="flex flex-wrap gap-1.5">
                                 @if ($b->kondisi_baik > 0)
                                     <span class="badge-table success">
-                                        <span class="badge-table-dot"></span>
                                         <span>{{ $b->kondisi_baik }} Baik</span>
                                     </span>
                                 @endif
                                 @if ($b->kondisi_rusak_ringan > 0)
                                     <span class="badge-table warning">
-                                        <span class="badge-table-dot"></span>
                                         <span>{{ $b->kondisi_rusak_ringan }} RR</span>
                                     </span>
                                 @endif
                                 @if ($b->kondisi_rusak_berat > 0)
                                     <span class="badge-table danger">
-                                        <span class="badge-table-dot"></span>
                                         <span>{{ $b->kondisi_rusak_berat }} RB</span>
                                     </span>
                                 @endif

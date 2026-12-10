@@ -75,17 +75,14 @@
                         <td>
                             @if ($k->status === 'Tersedia')
                                 <span class="badge-table success">
-                                    <span class="badge-table-dot"></span>
                                     <span>Tersedia</span>
                                 </span>
                             @elseif ($k->status === 'Digunakan')
                                 <span class="badge-table warning">
-                                    <span class="badge-table-dot"></span>
                                     <span>Digunakan</span>
                                 </span>
                             @else
                                 <span class="badge-table danger">
-                                    <span class="badge-table-dot"></span>
                                     <span>Dalam Perawatan</span>
                                 </span>
                             @endif
@@ -96,22 +93,18 @@
                             <div class="flex flex-col gap-0.5">
                                 @if ($statusServis['status'] === 'Aman')
                                     <span class="badge-table success w-fit">
-                                        <span class="badge-table-dot"></span>
                                         <span>{{ $statusServis['badge'] }}</span>
                                     </span>
                                 @elseif ($statusServis['status'] === 'Mendekati Servis')
                                     <span class="badge-table warning w-fit">
-                                        <span class="badge-table-dot"></span>
                                         <span>{{ $statusServis['badge'] }}</span>
                                     </span>
                                 @elseif ($statusServis['status'] === 'Jatuh Tempo')
                                     <span class="badge-table danger w-fit">
-                                        <span class="badge-table-dot"></span>
                                         <span>{{ $statusServis['badge'] }}</span>
                                     </span>
                                 @else
                                     <span class="badge-table info w-fit">
-                                        <span class="badge-table-dot"></span>
                                         <span>{{ $statusServis['badge'] }}</span>
                                     </span>
                                 @endif

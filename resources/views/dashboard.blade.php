@@ -8,11 +8,11 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B130F] -tracking-tight">Dashboard</h1>
         </div>
         <div class="flex items-center gap-3">
-            <button
-                class="inline-flex items-center gap-2.5 bg-white border border-[#E9EFEF] px-4 py-2 rounded-full text-xs font-semibold text-[#0B130F] shadow-[0_2px_8px_rgba(11,19,15,0.02)] cursor-default">
+            <div
+                class="inline-flex items-center gap-2.5 bg-white border border-[#E9EFEF] px-4 py-2 rounded-full text-xs font-semibold text-[#0B130F] shadow-[0_2px_8px_rgba(11,19,15,0.02)]">
                 <x-heroicon-o-calendar-days class="w-4 h-4 text-slate-400" />
                 <span>{{ now()->translatedFormat('d F Y') }}</span>
-            </button>
+            </div>
         </div>
     </div>
     <!-- END: Page Header -->
@@ -52,37 +52,41 @@
                 </div>
             </div>
 
-            <!-- Card 2: Total Ruangan (Sparkline Net Income Style) -->
+            <!-- Card 2: Total Ruangan -->
             <div class="card-spark flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between mb-1">
                         <span class="stat-label-spark">Total Ruangan</span>
-                        <div class="text-slate-400">
-                            <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
-                        </div>
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <x-heroicon-o-building-office-2 class="w-4 h-4" />
+                        </span>
                     </div>
                     <div class="stat-value-spark">{{ $totalRuangan }} <span
                             class="text-base font-bold text-[#6C7E75]">Ruang</span></div>
                 </div>
-                <div class="-mx-4 -mb-3 mt-2">
-                    <div id="income-sparkline"></div>
+                <div class="mt-4 pt-3 border-t border-[#E9EFEF] flex items-center justify-between text-xs">
+                    <span class="text-[#6C7E75] font-medium">Ruangan aktif & fasilitas</span>
+                    @if (in_array(auth()->user()->role, ['admin', 'dosen_tendik']))
+                        <a href="{{ route('ruangan.index') }}" class="font-semibold text-[#120F8B] hover:underline">Kelola &rarr;</a>
+                    @endif
                 </div>
             </div>
 
-            <!-- Card 3: Total Barang (Sparkline Total Return Style) -->
+            <!-- Card 3: Total Barang -->
             <div class="card-spark flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between mb-1">
                         <span class="stat-label-spark">Total Barang</span>
-                        <div class="text-slate-400">
-                            <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
-                        </div>
+                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <x-heroicon-o-archive-box class="w-4 h-4" />
+                        </span>
                     </div>
                     <div class="stat-value-spark">{{ number_format($totalBarang) }} <span
                             class="text-base font-bold text-[#6C7E75]">Unit</span></div>
                 </div>
-                <div class="-mx-4 -mb-3 mt-2">
-                    <div id="return-sparkline"></div>
+                <div class="mt-4 pt-3 border-t border-[#E9EFEF] flex items-center justify-between text-xs">
+                    <span class="text-[#6C7E75] font-medium">Inventaris tercatat (DIR/DBR)</span>
+                    <a href="{{ route('barang.index') }}" class="font-semibold text-[#120F8B] hover:underline">Lihat Data &rarr;</a>
                 </div>
             </div>
         </div>
@@ -237,9 +241,6 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <h2 class="text-base font-bold text-[#0B130F]">Kondisi Fisik Barang</h2>
-                            <div class="text-slate-400">
-                                <x-heroicon-o-ellipsis-horizontal class="w-5 h-5" />
-                            </div>
                         </div>
 
                         <!-- Donut Chart Canvas Container -->
@@ -426,50 +427,6 @@
                     tooltip: { theme: 'dark' }
                 };
                 new ApexCharts(viewsChartEl, viewsChartOptions).render();
-            }
-
-            // 3. Income Sparkline (Area sparkline smooth wave - Green)
-            const incomeSparkEl = document.querySelector('#income-sparkline');
-            if (incomeSparkEl) {
-                const incomeSparkOptions = {
-                    series: [{
-                        name: 'Ruangan',
-                        data: [1, 2, 2, 3, 3, 4, 3, 4, {{ max(1, $totalRuangan) }}]
-                    }],
-                    chart: {
-                        type: 'area',
-                        height: 48,
-                        sparkline: { enabled: true },
-                        fontFamily: 'Plus Jakarta Sans, sans-serif'
-                    },
-                    stroke: { curve: 'smooth', width: 2.5 },
-                    fill: { opacity: 0.15, type: 'solid' },
-                    colors: ['#10B981'],
-                    tooltip: { enabled: false }
-                };
-                new ApexCharts(incomeSparkEl, incomeSparkOptions).render();
-            }
-
-            // 4. Return Sparkline (Area sparkline smooth wave - Amber #ffa916)
-            const returnSparkEl = document.querySelector('#return-sparkline');
-            if (returnSparkEl) {
-                const returnSparkOptions = {
-                    series: [{
-                        name: 'Barang',
-                        data: [10, 18, 15, 25, 22, 35, 30, 38, {{ max(1, $totalBarang) }}]
-                    }],
-                    chart: {
-                        type: 'area',
-                        height: 48,
-                        sparkline: { enabled: true },
-                        fontFamily: 'Plus Jakarta Sans, sans-serif'
-                    },
-                    stroke: { curve: 'smooth', width: 2.5 },
-                    fill: { opacity: 0.15, type: 'solid' },
-                    colors: ['#ffa916'],
-                    tooltip: { enabled: false }
-                };
-                new ApexCharts(returnSparkEl, returnSparkOptions).render();
             }
         });
     </script>

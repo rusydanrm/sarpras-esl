@@ -124,6 +124,7 @@
                     </div>
                     <input type="text" form="filterForm" name="cari" value="{{ request('cari') }}"
                         placeholder="Cari nama atau kode ruangan..."
+                        aria-label="Cari nama atau kode ruangan"
                         x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full pl-9 pr-3.5 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
                 </div>

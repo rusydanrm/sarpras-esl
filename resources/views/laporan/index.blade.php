@@ -154,13 +154,14 @@
                     </div>
                     <input type="text" id="inputCari" name="q" value="{{ $filter['q'] ?? '' }}"
                         placeholder="Cari nama barang, kode aset, merek..."
+                        aria-label="Cari nama barang, kode aset, atau merek"
                         x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full pl-9 pr-3.5 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
                 </div>
 
                 <!-- Filter Gedung -->
                 <div class="w-full sm:w-44">
-                    <select id="selectGedung" name="gedung_id" x-on:change="terapkanFilter()"
+                    <select id="selectGedung" name="gedung_id" aria-label="Filter berdasarkan gedung" x-on:change="terapkanFilter()"
                         class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
                         <option value="">Semua Gedung</option>
                         @foreach ($gedungList as $g)
@@ -173,7 +174,7 @@
 
                 <!-- Filter Kondisi -->
                 <div class="w-full sm:w-40">
-                    <select id="selectKondisi" name="kondisi" x-on:change="terapkanFilter()"
+                    <select id="selectKondisi" name="kondisi" aria-label="Filter berdasarkan kondisi" x-on:change="terapkanFilter()"
                         class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
                         <option value="">Semua Kondisi</option>
                         @foreach (['Baik', 'Rusak Ringan', 'Rusak Berat'] as $k)
@@ -184,7 +185,7 @@
 
                 <!-- Filter Tahun Perolehan -->
                 <div class="w-full sm:w-36">
-                    <select id="selectTahun" name="tahun" x-on:change="terapkanFilter()"
+                    <select id="selectTahun" name="tahun" aria-label="Filter berdasarkan tahun perolehan" x-on:change="terapkanFilter()"
                         class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
                         <option value="">Semua Tahun</option>
                         @foreach ($tahunList as $thn)
@@ -197,6 +198,7 @@
                 <div class="w-full sm:w-44">
                     <input type="text" id="inputSumberDana" name="sumber_dana" value="{{ $filter['sumber_dana'] ?? '' }}"
                         placeholder="Sumber dana..."
+                        aria-label="Filter berdasarkan sumber dana"
                         x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
                 </div>

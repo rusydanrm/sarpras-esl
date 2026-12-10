@@ -15,49 +15,11 @@ class RekomendasiBarangExport implements FromCollection, WithHeadings, WithMappi
 
     public function collection()
     {
-        $query = Barang::with(['ruangan.gedung', 'jenis', 'pemeliharaan']);
-
-        if (!empty($this->filter['gedung_id'])) {
-            $query->whereHas('ruangan', fn($q) => $q->where('gedung_id', $this->filter['gedung_id']));
-        }
-
-        if (!empty($this->filter['jenis_id'])) {
-            $query->where('jenis_id', $this->filter['jenis_id']);
-        }
-
-        if (!empty($this->filter['q'])) {
-            $keyword = $this->filter['q'];
-            $query->where(function ($q) use ($keyword) {
-                $q->where('nama_barang', 'like', "%{$keyword}%")
-                  ->orWhere('kode_barang', 'like', "%{$keyword}%")
-                  ->orWhere('nup', 'like', "%{$keyword}%")
-                  ->orWhere('merek_tipe', 'like', "%{$keyword}%");
-            });
-        }
-
-        $items = $query->orderBy('nama_barang')->get();
-
-        // Filter kondisi jika dipilih
-        if (!empty($this->filter['kondisi'])) {
-            $k = $this->filter['kondisi'];
-            $items = $items->filter(function ($b) use ($k) {
-                if ($k === 'Baik') return $b->kondisi_baik > 0;
-                if ($k === 'Rusak Ringan') return $b->kondisi_rusak_ringan > 0;
-                if ($k === 'Rusak Berat') return $b->kondisi_rusak_berat > 0;
-                if ($k === 'Perlu Perbaikan') return ($b->kondisi_rusak_ringan + $b->kondisi_rusak_berat) > 0;
-                return true;
-            });
-        }
-
-        // Filter usia minimal jika dipilih
-        if (!empty($this->filter['usia_min'])) {
-            $usiaMin = (int) $this->filter['usia_min'];
-            $items = $items->filter(function ($barang) use ($usiaMin) {
-                return ($barang->usia_tahun ?? 0) >= $usiaMin;
-            });
-        }
-
-        return $items->values();
+        return Barang::with(['ruangan.gedung', 'jenis', 'pemeliharaan'])
+            ->filter($this->filter)
+            ->orderByRaw('(kondisi_rusak_berat + kondisi_rusak_ringan) DESC')
+            ->orderBy('nama_barang')
+            ->get();
     }
 
     public function headings(): array

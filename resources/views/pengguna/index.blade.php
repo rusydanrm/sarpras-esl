@@ -192,6 +192,7 @@
                     </div>
                     <input type="text" name="cari" id="inputCari" value="{{ request('cari') }}"
                         placeholder="Cari nama atau email pengguna..."
+                        aria-label="Cari nama atau email pengguna"
                         x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full pl-9 pr-3.5 py-2 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
                 </div>
@@ -199,7 +200,7 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <!-- Filter Status -->
                     <div class="w-full sm:w-44">
-                        <select name="status" id="selectStatus" x-on:change="terapkanFilter()"
+                        <select name="status" id="selectStatus" aria-label="Filter status akun pengguna" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
                             <option value="">Semua Status ({{ $totalPengguna }})</option>
                             <option value="pending" @selected(request('status') === 'pending')>Menunggu Persetujuan ({{ $jumlahPending }})</option>
@@ -210,7 +211,7 @@
 
                     <!-- Filter Role -->
                     <div class="w-full sm:w-44">
-                        <select name="role" id="selectRole" x-on:change="terapkanFilter()"
+                        <select name="role" id="selectRole" aria-label="Filter role pengguna" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
                             <option value="">Semua Role</option>
                             @foreach (['admin', 'dosen_tendik', 'teknisi', 'pimpinan'] as $r)

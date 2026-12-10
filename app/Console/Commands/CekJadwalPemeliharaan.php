@@ -44,8 +44,7 @@ class CekJadwalPemeliharaan extends Command
             foreach ($recipients as $user) {
                 $sudahAda = Notifikasi::where('barang_id', $barang->barang_id)
                     ->where('user_id', $user->user_id)
-                    ->where('tanggal_jatuh_tempo', $jatuhTempo->format('Y-m-d'))
-                    ->where('sudah_dibaca', false)
+                    ->whereDate('tanggal_jatuh_tempo', $jatuhTempo->format('Y-m-d'))
                     ->exists();
 
                 if ($sudahAda) {
@@ -82,8 +81,7 @@ class CekJadwalPemeliharaan extends Command
                     $sudahAda = Notifikasi::where('kendaraan_id', $kendaraan->kendaraan_id)
                         ->where('user_id', $user->user_id)
                         ->where('tipe', 'servis_kendaraan')
-                        ->where('tanggal_jatuh_tempo', $jatuhTempoServis->format('Y-m-d'))
-                        ->where('sudah_dibaca', false)
+                        ->whereDate('tanggal_jatuh_tempo', $jatuhTempoServis->format('Y-m-d'))
                         ->exists();
 
                     if ($sudahAda) {
@@ -116,8 +114,7 @@ class CekJadwalPemeliharaan extends Command
                     $sudahAda = Notifikasi::where('kendaraan_id', $kendaraan->kendaraan_id)
                         ->where('user_id', $user->user_id)
                         ->where('tipe', 'pajak_stnk')
-                        ->where('tanggal_jatuh_tempo', $jatuhTempoPajak->format('Y-m-d'))
-                        ->where('sudah_dibaca', false)
+                        ->whereDate('tanggal_jatuh_tempo', $jatuhTempoPajak->format('Y-m-d'))
                         ->exists();
 
                     if ($sudahAda) {

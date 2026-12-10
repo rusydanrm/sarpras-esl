@@ -5,10 +5,12 @@
     $oldEditMaster = ($errors->any() && $modalTarget === 'edit') ? [
         $pkName => old('_edit_id'),
         $kolomUtama => old($kolomUtama),
+        'kontak' => old('kontak'),
         'masa_pakai_tahun' => old('masa_pakai_tahun', 5),
     ] : null;
     $oldTambahMaster = ($errors->any() && $modalTarget === 'tambah') ? [
         $kolomUtama => old($kolomUtama),
+        'kontak' => old('kontak'),
         'masa_pakai_tahun' => old('masa_pakai_tahun', 5),
     ] : [];
 @endphp
@@ -101,8 +103,8 @@
             </div>
         @endif
 
-        <!-- 2 Bento Metric Cards ala Spark Admin (Gedung & Jenis Barang) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <!-- Bento Metric Cards Master Data -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             @foreach ($daftarTab as $key => $meta)
                 @php
                     $isAktif = ($tab === $key);
@@ -165,6 +167,7 @@
                     </div>
                     <input type="text" id="inputCari" name="q" value="{{ request('q') }}"
                         placeholder="Cari {{ strtolower($konfig['label']) }}..."
+                        aria-label="Cari {{ strtolower($konfig['label']) }}"
                         x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full pl-9 pr-3.5 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
                 </div>
@@ -222,6 +225,12 @@
                                     x-bind:value="editData ? (editData.masa_pakai_tahun ?? 5) : (fallback.masa_pakai_tahun ?? 5)" min="1" max="50"
                                     placeholder="Contoh: 5" required />
                                 <p class="text-[11px] text-[#6C7E75] mt-1">Digunakan sebagai masa manfaat default untuk perhitungan penyusutan & rekomendasi peremajaan aset.</p>
+                            </div>
+                        @elseif ($tab === 'vendor')
+                            <div>
+                                <x-ui.input label="Kontak / Narahubung" name="kontak"
+                                    x-bind:value="editData ? (editData.kontak ?? '') : (fallback.kontak ?? '')"
+                                    placeholder="Contoh: 0812-xxxx / email@vendor.co.id" />
                             </div>
                         @endif
                     </div>

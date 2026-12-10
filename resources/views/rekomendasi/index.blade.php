@@ -185,14 +185,14 @@
                     <x-heroicon-o-magnifying-glass
                         class="w-4 h-4 text-[#6C7E75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input type="text" name="q" id="inputCari" value="{{ $filter['q'] ?? '' }}"
-                        placeholder="Cari nama barang, kode, NUP..." x-on:input.debounce.400ms="terapkanFilter()"
+                        placeholder="Cari nama barang, kode, NUP..." aria-label="Cari nama barang, kode, atau NUP" x-on:input.debounce.400ms="terapkanFilter()"
                         class="w-full pl-10 pr-4 py-2.5 text-xs bg-[#FDFDFD] border border-[#E9EFEF] rounded-xl text-[#0A0E2E] placeholder-[#9EA9B9] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" />
                 </div>
 
                 <!-- Dropdown Filters -->
                 <div class="flex flex-wrap items-center gap-2.5">
                     <div class="w-full sm:w-40">
-                        <select name="gedung_id" id="selectGedung" x-on:change="terapkanFilter()"
+                        <select name="gedung_id" id="selectGedung" aria-label="Filter berdasarkan gedung" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Gedung</option>
                             @foreach ($gedungList as $g)
@@ -204,7 +204,7 @@
                     </div>
 
                     <div class="w-full sm:w-40">
-                        <select name="jenis_id" id="selectJenis" x-on:change="terapkanFilter()"
+                        <select name="jenis_id" id="selectJenis" aria-label="Filter berdasarkan kategori barang" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Kategori</option>
                             @foreach ($jenisList as $j)
@@ -216,7 +216,7 @@
                     </div>
 
                     <div class="w-full sm:w-40">
-                        <select name="kondisi" id="selectKondisi" x-on:change="terapkanFilter()"
+                        <select name="kondisi" id="selectKondisi" aria-label="Filter berdasarkan kondisi barang" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Kondisi</option>
                             <option value="Baik" @selected(($filter['kondisi'] ?? '') === 'Baik')>Baik</option>
@@ -230,7 +230,7 @@
                     </div>
 
                     <div class="w-full sm:w-36">
-                        <select name="usia_min" id="selectUsia" x-on:change="terapkanFilter()"
+                        <select name="usia_min" id="selectUsia" aria-label="Filter berdasarkan usia minimal barang" x-on:change="terapkanFilter()"
                             class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
                             <option value="">Semua Usia</option>
                             <option value="4" @selected(($filter['usia_min'] ?? '') == '4')>Usia ≥ 4 Thn</option>

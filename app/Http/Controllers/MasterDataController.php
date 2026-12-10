@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Barang;
 use App\Models\Gedung;
 use App\Models\JenisBarang;
 use App\Models\Vendor;
@@ -26,6 +27,20 @@ class MasterDataController extends Controller
             'icon' => 'tag',
             'deskripsi' => 'Kategori inventaris & masa pakai standar aset',
         ],
+        'vendor' => [
+            'model' => Vendor::class,
+            'kolom' => 'nama_vendor',
+            'label' => 'Vendor',
+            'icon' => 'wrench-screwdriver',
+            'deskripsi' => 'Penyedia jasa servis, pemeliharaan, dan pengadaan barang',
+        ],
+        'unit-bagian' => [
+            'model' => UnitBagian::class,
+            'kolom' => 'nama_unit',
+            'label' => 'Unit / Bagian',
+            'icon' => 'squares-2x2',
+            'deskripsi' => 'Unit kerja, laboratorium, dan bagian di lingkungan ESL',
+        ],
     ];
 
     public function index(Request $request)
@@ -45,21 +60,27 @@ class MasterDataController extends Controller
             $query->withCount('ruangan');
         } elseif ($tab === 'jenis-barang') {
             $query->withCount('barang');
+        } elseif ($tab === 'vendor') {
+            $query->withCount('pemeliharaan');
+        } elseif ($tab === 'unit-bagian') {
+            $query->withCount('users');
         }
 
         // Filter pencarian kata kunci
         if ($request->filled('q')) {
             $q = trim($request->q);
-            $query->where($konfig['kolom'], 'like', "%{$q}%");
+            $query->where(function ($sub) use ($konfig, $tab, $q) {
+                $sub->where($konfig['kolom'], 'like', "%{$q}%");
+                if ($tab === 'vendor') {
+                    $sub->orWhere('kontak', 'like', "%{$q}%");
+                }
+            });
         }
 
         $data = $query->orderBy($konfig['kolom'])->paginate(10)->withQueryString();
 
         // Hitung total tiap entitas master data untuk tab badge & KPI Bento cards
-        $tabCounts = [
-            'gedung' => Gedung::count(),
-            'jenis-barang' => JenisBarang::count(),
-        ];
+        $tabCounts = collect($this->peta)->map(fn ($cfg) => $cfg['model']::count())->all();
 
         if ($request->ajax()) {
             return view('master-data._table', compact('tab', 'data', 'konfig'));
@@ -79,13 +100,19 @@ class MasterDataController extends Controller
         $this->authorizeAdmin();
         $konfig = $this->ambilKonfig($tipe);
 
-        $validated = $request->validate([
-            $konfig['kolom'] => 'required|string|max:150',
-            'kontak' => 'nullable|string|max:100', // khusus vendor, diabaikan model lain
-            'masa_pakai_tahun' => 'nullable|integer|min:1|max:50', // khusus jenis-barang
-        ]);
+        $rules = [$konfig['kolom'] => 'required|string|max:150'];
+        if ($tipe === 'vendor') {
+            $rules['kontak'] = 'nullable|string|max:100';
+        } elseif ($tipe === 'jenis-barang') {
+            $rules['masa_pakai_tahun'] = 'nullable|integer|min:1|max:50';
+        }
+
+        $validated = $request->validate($rules);
 
         $konfig['model']::create($validated);
+        if ($tipe === 'jenis-barang') {
+            Barang::resetJenisCache();
+        }
 
         return redirect()->route('master-data.index', ['tab' => $tipe])->with('success', $konfig['label'] . ' berhasil ditambahkan.');
     }
@@ -97,13 +124,19 @@ class MasterDataController extends Controller
 
         $item = $konfig['model']::findOrFail($id);
 
-        $validated = $request->validate([
-            $konfig['kolom'] => 'required|string|max:150',
-            'kontak' => 'nullable|string|max:100',
-            'masa_pakai_tahun' => 'nullable|integer|min:1|max:50',
-        ]);
+        $rules = [$konfig['kolom'] => 'required|string|max:150'];
+        if ($tipe === 'vendor') {
+            $rules['kontak'] = 'nullable|string|max:100';
+        } elseif ($tipe === 'jenis-barang') {
+            $rules['masa_pakai_tahun'] = 'nullable|integer|min:1|max:50';
+        }
+
+        $validated = $request->validate($rules);
 
         $item->update($validated);
+        if ($tipe === 'jenis-barang') {
+            Barang::resetJenisCache();
+        }
 
         return redirect()->route('master-data.index', ['tab' => $tipe])->with('success', $konfig['label'] . ' berhasil diperbarui.');
     }
@@ -115,6 +148,9 @@ class MasterDataController extends Controller
 
         try {
             $konfig['model']::findOrFail($id)->delete();
+            if ($tipe === 'jenis-barang') {
+                Barang::resetJenisCache();
+            }
         } catch (\Illuminate\Database\QueryException $e) {
             return back()->withErrors(['umum' => $konfig['label'] . ' tidak dapat dihapus karena masih digunakan oleh data lain.']);
         }

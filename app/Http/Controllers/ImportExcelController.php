@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Imports\BarangImport;
 use App\Models\Barang;
 use App\Models\ImportLog;
+use App\Models\Ruangan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel as ExcelFacade;
 use Illuminate\Support\Facades\Session;
 
@@ -93,11 +95,11 @@ class ImportExcelController extends Controller
             if ($satuanIdx !== null && $satuanIdx >= 3) {
                 $satuan = $kolom[$satuanIdx];
                 $jumlah = is_numeric($kolom[$satuanIdx - 1] ?? '') ? (int)$kolom[$satuanIdx - 1] : 1;
-                $hargaSatuan = is_numeric($kolom[$satuanIdx - 2] ?? '') ? $kolom[$satuanIdx - 2] : '0';
-                
-                $tahunCandidate = $kolom[$satuanIdx - 3] ?? '';
-                $tahun = (is_numeric($tahunCandidate) && (int)$tahunCandidate >= 1980 && (int)$tahunCandidate <= 2035) ? (int)$tahunCandidate : null;
-                
+                $hargaRaw = $kolom[$satuanIdx - 2] ?? '';
+
+                $tahunRaw = trim((string) ($kolom[$satuanIdx - 3] ?? ''));
+                $tahun = $tahunRaw !== '' ? $tahunRaw : null;
+
                 $merekTipe = $kolom[$satuanIdx - 4] ?? '';
 
                 // Nama & Kode Barang
@@ -137,8 +139,9 @@ class ImportExcelController extends Controller
                 $namaBarang = $kolom[$offset + 1] ?? '';
                 $nup = $kolom[$offset + 2] ?? '';
                 $merekTipe = $kolom[$offset + 3] ?? '';
-                $tahun = is_numeric($kolom[$offset + 4] ?? '') ? (int)$kolom[$offset + 4] : null;
-                $hargaSatuan = $kolom[$offset + 5] ?? '0';
+                $tahunRaw = trim((string) ($kolom[$offset + 4] ?? ''));
+                $tahun = $tahunRaw !== '' ? $tahunRaw : null;
+                $hargaRaw = $kolom[$offset + 5] ?? '';
                 $jumlah = is_numeric($kolom[$offset + 6] ?? '') ? (int)$kolom[$offset + 6] : 1;
                 $satuan = $kolom[$offset + 7] ?? '';
                 $sumberDana = $kolom[$offset + 9] ?? '';
@@ -163,13 +166,11 @@ class ImportExcelController extends Controller
             $nomorBaris = $index + 1;
             $error = [];
 
-            $bVal = trim($kolomB);
-            $rrVal = trim($kolomRR);
-            $rbVal = trim($kolomRB);
+            $hargaSatuan = BarangImport::normalisasiHarga($hargaRaw);
 
-            $bNum = is_numeric($bVal) ? (int) $bVal : (in_array(strtolower($bVal), ['v', 'x', '✓', 'b', 'baik', 'true', 'ya']) ? 1 : 0);
-            $rrNum = is_numeric($rrVal) ? (int) $rrVal : (in_array(strtolower($rrVal), ['v', 'x', '✓', 'rr', 'rusak ringan', 'true', 'ya']) ? 1 : 0);
-            $rbNum = is_numeric($rbVal) ? (int) $rbVal : (in_array(strtolower($rbVal), ['v', 'x', '✓', 'rb', 'rusak berat', 'true', 'ya']) ? 1 : 0);
+            $bNum = BarangImport::parseKondisiNilai($kolomB, ['b', 'baik']);
+            $rrNum = BarangImport::parseKondisiNilai($kolomRR, ['rr', 'rusak ringan']);
+            $rbNum = BarangImport::parseKondisiNilai($kolomRB, ['rb', 'rusak berat']);
 
             $totalKondisi = $bNum + $rrNum + $rbNum;
             $jmlAngka = is_numeric($jumlah) && (int)$jumlah > 0 ? (int)$jumlah : 1;
@@ -200,7 +201,7 @@ class ImportExcelController extends Controller
             if ($jumlah < 1) {
                 $error[] = 'Jumlah harus angka lebih dari 0';
             }
-            if (!is_numeric($hargaSatuan) || $hargaSatuan < 0) {
+            if ($hargaSatuan === null) {
                 $error[] = 'Harga satuan harus angka';
             }
 
@@ -212,8 +213,8 @@ class ImportExcelController extends Controller
                 'nama_barang' => $namaBarang,
                 'nup' => $nup,
                 'merek_tipe' => $merekTipe,
-                'tahun_perolehan' => is_numeric($tahun) ? (int) $tahun : null,
-                'harga_satuan' => $hargaSatuan,
+                'tahun_perolehan' => $tahun,
+                'harga_satuan' => $hargaSatuan ?? 0,
                 'jumlah' => $jumlah,
                 'satuan' => $satuan,
                 'sumber_dana' => $sumberDana,
@@ -222,6 +223,12 @@ class ImportExcelController extends Controller
                 'kondisi_rusak_berat' => $kondisiRB,
                 'keterangan' => $keterangan,
             ];
+
+            $error = array_merge($error, BarangImport::validasiPanjangDanTahun($data));
+
+            if (empty($error) && $data['tahun_perolehan'] !== null) {
+                $data['tahun_perolehan'] = (int) $data['tahun_perolehan'];
+            }
 
             if (empty($error)) {
                 $valid[] = $data;
@@ -247,35 +254,50 @@ class ImportExcelController extends Controller
             return redirect()->route('impor.index')->withErrors(['umum' => 'Tidak ada data untuk disimpan, silakan unggah ulang.']);
         }
 
-        $sukses = 0;
-        foreach ($dataValid as $row) {
-            Barang::create([
-                'ruangan_id' => $row['ruangan_id'],
-                'kode_barang' => $row['kode_barang'] ?: null,
-                'nama_barang' => $row['nama_barang'],
-                'nup' => $row['nup'] ?: null,
-                'merek_tipe' => $row['merek_tipe'] ?: null,
-                'tahun_perolehan' => $row['tahun_perolehan'],
-                'jumlah' => $row['jumlah'],
-                'satuan' => $row['satuan'] ?: null,
-                'harga_satuan' => $row['harga_satuan'],
-                'sumber_dana' => $row['sumber_dana'] ?: null,
-                'kondisi_baik' => $row['kondisi_baik'] ?? $row['jumlah'],
-                'kondisi_rusak_ringan' => $row['kondisi_rusak_ringan'] ?? 0,
-                'kondisi_rusak_berat' => $row['kondisi_rusak_berat'] ?? 0,
-                'keterangan' => $row['keterangan'] ?: null,
-            ]);
-            $sukses++;
+        if (auth()->user()->role === 'dosen_tendik') {
+            $ruanganIds = collect($dataValid)->pluck('ruangan_id')->unique()->filter();
+            $ruanganMap = Ruangan::with('koordinator')->whereIn('ruangan_id', $ruanganIds)->get()->keyBy('ruangan_id');
+            foreach ($ruanganIds as $rid) {
+                $ruang = $ruanganMap->get($rid);
+                if (!$ruang || !$ruang->dikoordinasiOleh(auth()->id())) {
+                    abort(403, 'Anda hanya dapat mengimpor barang ke ruangan yang Anda koordinasi.');
+                }
+            }
         }
 
-        ImportLog::create([
-            'user_id' => auth()->id(),
-            'nama_file' => $namaFile,
-            'status' => $sukses > 0 ? 'sukses' : 'gagal',
-            'jumlah_baris_sukses' => $sukses,
-            'jumlah_baris_gagal' => 0,
-            'tanggal_upload' => now(),
-        ]);
+        $sukses = DB::transaction(function () use ($dataValid, $namaFile) {
+            $count = 0;
+            foreach ($dataValid as $row) {
+                Barang::create([
+                    'ruangan_id' => $row['ruangan_id'],
+                    'kode_barang' => $row['kode_barang'] ?: null,
+                    'nama_barang' => $row['nama_barang'],
+                    'nup' => $row['nup'] ?: null,
+                    'merek_tipe' => $row['merek_tipe'] ?: null,
+                    'tahun_perolehan' => $row['tahun_perolehan'],
+                    'jumlah' => $row['jumlah'],
+                    'satuan' => $row['satuan'] ?: null,
+                    'harga_satuan' => $row['harga_satuan'],
+                    'sumber_dana' => $row['sumber_dana'] ?: null,
+                    'kondisi_baik' => $row['kondisi_baik'] ?? $row['jumlah'],
+                    'kondisi_rusak_ringan' => $row['kondisi_rusak_ringan'] ?? 0,
+                    'kondisi_rusak_berat' => $row['kondisi_rusak_berat'] ?? 0,
+                    'keterangan' => $row['keterangan'] ?: null,
+                ]);
+                $count++;
+            }
+
+            ImportLog::create([
+                'user_id' => auth()->id(),
+                'nama_file' => $namaFile,
+                'status' => $count > 0 ? 'sukses' : 'gagal',
+                'jumlah_baris_sukses' => $count,
+                'jumlah_baris_gagal' => 0,
+                'tanggal_upload' => now(),
+            ]);
+
+            return $count;
+        });
 
         Session::forget(['impor_valid', 'impor_nama_file']);
 

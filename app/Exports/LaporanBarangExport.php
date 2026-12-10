@@ -15,35 +15,10 @@ class LaporanBarangExport implements FromCollection, WithHeadings, WithMapping
 
     public function collection()
     {
-        $query = Barang::with(['ruangan.gedung', 'jenis']);
-
-        if (!empty($this->filter['q'])) {
-            $query->where(function ($q) {
-                $q->where('nama_barang', 'like', '%' . $this->filter['q'] . '%')
-                  ->orWhere('kode_barang', 'like', '%' . $this->filter['q'] . '%')
-                  ->orWhere('merek_tipe', 'like', '%' . $this->filter['q'] . '%');
-            });
-        }
-        if (!empty($this->filter['gedung_id'])) {
-            $query->whereHas('ruangan', fn($q) => $q->where('gedung_id', $this->filter['gedung_id']));
-        }
-        if (!empty($this->filter['kondisi'])) {
-            if ($this->filter['kondisi'] === 'Baik') {
-                $query->where('kondisi_baik', '>', 0);
-            } elseif ($this->filter['kondisi'] === 'Rusak Ringan') {
-                $query->where('kondisi_rusak_ringan', '>', 0);
-            } elseif ($this->filter['kondisi'] === 'Rusak Berat') {
-                $query->where('kondisi_rusak_berat', '>', 0);
-            }
-        }
-        if (!empty($this->filter['tahun'])) {
-            $query->where('tahun_perolehan', $this->filter['tahun']);
-        }
-        if (!empty($this->filter['sumber_dana'])) {
-            $query->where('sumber_dana', 'like', '%' . $this->filter['sumber_dana'] . '%');
-        }
-
-        return $query->orderBy('nama_barang')->get();
+        return Barang::with(['ruangan.gedung', 'jenis'])
+            ->filter($this->filter)
+            ->orderBy('nama_barang')
+            ->get();
     }
 
     public function headings(): array

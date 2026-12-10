@@ -10,6 +10,11 @@
                     @elseif ($tab === 'jenis-barang')
                         <th class="text-center">Masa Pakai Standar</th>
                         <th class="text-center">Total Inventaris</th>
+                    @elseif ($tab === 'vendor')
+                        <th class="text-left">Kontak</th>
+                        <th class="text-center">Riwayat Servis</th>
+                    @elseif ($tab === 'unit-bagian')
+                        <th class="text-center">Pengguna Terkait</th>
                     @endif
                     <th class="text-center w-28">Aksi</th>
                 </tr>
@@ -57,6 +62,23 @@
                                     {{ $item->barang_count ?? 0 }} Aset
                                 </span>
                             </td>
+                        @elseif ($tab === 'vendor')
+                            <td class="text-left text-xs text-[#495465]">
+                                {{ $item->kontak ?: '-' }}
+                            </td>
+                            <td class="text-center">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F4F6F5] text-[#0A0E2E] border border-[#E9EFEF]">
+                                    <x-heroicon-o-wrench-screwdriver class="w-3.5 h-3.5 text-[#6C7E75]" />
+                                    {{ $item->pemeliharaan_count ?? 0 }} Servis
+                                </span>
+                            </td>
+                        @elseif ($tab === 'unit-bagian')
+                            <td class="text-center">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F4F6F5] text-[#0A0E2E] border border-[#E9EFEF]">
+                                    <x-heroicon-o-users class="w-3.5 h-3.5 text-[#6C7E75]" />
+                                    {{ $item->users_count ?? 0 }} Pengguna
+                                </span>
+                            </td>
                         @endif
 
                         <td class="text-center">
@@ -79,7 +101,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $tab === 'jenis-barang' ? 5 : 4 }}" class="text-center py-12">
+                        <td colspan="{{ in_array($tab, ['jenis-barang', 'vendor']) ? 5 : 4 }}" class="text-center py-12">
                             <div class="w-12 h-12 rounded-2xl bg-[#0A0E2E]/5 border border-[#E9EFEF] flex items-center justify-center text-[#6C7E75] mx-auto mb-3">
                                 <x-heroicon-o-circle-stack class="w-6 h-6" />
                             </div>

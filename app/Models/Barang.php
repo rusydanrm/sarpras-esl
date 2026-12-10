@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,14 @@ class Barang extends Model
 {
     protected $table = 'barang';
     protected $primaryKey = 'barang_id';
+
+    /** @var array<string, int>|null */
+    private static ?array $jenisCache = null;
+
+    public static function resetJenisCache(): void
+    {
+        self::$jenisCache = null;
+    }
 
     protected $fillable = [
         'ruangan_id', 'jenis_id', 'kode_barang', 'nama_barang', 'nup',
@@ -110,17 +119,73 @@ class Barang extends Model
             'Kamera' => '/\b(kamera|camera)\b/i',
         ];
 
+        if (self::$jenisCache === null) {
+            self::$jenisCache = JenisBarang::pluck('jenis_id', 'nama_jenis')->toArray();
+        }
+
         foreach ($kategoriRegex as $namaJenis => $pattern) {
-            if (preg_match($pattern, $namaBarang)) {
-                $jenis = JenisBarang::where('nama_jenis', $namaJenis)->first();
-                if ($jenis) {
-                    return $jenis->jenis_id;
-                }
+            if (preg_match($pattern, $namaBarang) && isset(self::$jenisCache[$namaJenis])) {
+                return (int) self::$jenisCache[$namaJenis];
             }
         }
 
-        $campuran = JenisBarang::where('nama_jenis', 'Campuran')->first();
-        return $campuran?->jenis_id;
+        return isset(self::$jenisCache['Campuran']) ? (int) self::$jenisCache['Campuran'] : null;
+    }
+
+    /**
+     * Terapkan filter pencarian dan atribut aset secara konsisten untuk controller & ekspor.
+     */
+    public function scopeFilter(Builder $query, array $filter): Builder
+    {
+        if (!empty($filter['barang_id'])) {
+            $query->where('barang_id', $filter['barang_id']);
+        }
+
+        if (!empty($filter['q'])) {
+            $keyword = $filter['q'];
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama_barang', 'like', "%{$keyword}%")
+                    ->orWhere('kode_barang', 'like', "%{$keyword}%")
+                    ->orWhere('nup', 'like', "%{$keyword}%")
+                    ->orWhere('merek_tipe', 'like', "%{$keyword}%")
+                    ->orWhereHas('ruangan', fn ($r) => $r->where('nama_ruang', 'like', "%{$keyword}%"));
+            });
+        }
+
+        if (!empty($filter['gedung_id'])) {
+            $query->whereHas('ruangan', fn ($r) => $r->where('gedung_id', $filter['gedung_id']));
+        }
+
+        if (!empty($filter['jenis_id'])) {
+            $query->where('jenis_id', $filter['jenis_id']);
+        }
+
+        if (!empty($filter['kondisi'])) {
+            match ($filter['kondisi']) {
+                'Baik' => $query->where('kondisi_baik', '>', 0),
+                'Rusak Ringan' => $query->where('kondisi_rusak_ringan', '>', 0),
+                'Rusak Berat' => $query->where('kondisi_rusak_berat', '>', 0),
+                'Perlu Perbaikan' => $query->whereRaw('(kondisi_rusak_ringan + kondisi_rusak_berat) > 0'),
+                default => null,
+            };
+        }
+
+        if (!empty($filter['tahun'])) {
+            $query->where('tahun_perolehan', $filter['tahun']);
+        }
+
+        if (!empty($filter['sumber_dana'])) {
+            $query->where('sumber_dana', 'like', '%' . $filter['sumber_dana'] . '%');
+        }
+
+        if (!empty($filter['usia_min']) && (int) $filter['usia_min'] > 0) {
+            $maxTahun = (int) date('Y') - (int) $filter['usia_min'];
+            $query->whereNotNull('tahun_perolehan')
+                ->where('tahun_perolehan', '>', 0)
+                ->where('tahun_perolehan', '<=', $maxTahun);
+        }
+
+        return $query;
     }
 
     public function ruangan(): BelongsTo

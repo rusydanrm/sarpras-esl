@@ -5,11 +5,11 @@
     <!-- START: Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B130F] -tracking-tight">Dashboard</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#181B21] tracking-tight">Dashboard</h1>
         </div>
         <div class="flex items-center gap-3">
             <div
-                class="inline-flex items-center gap-2.5 bg-white border border-[#E9EFEF] px-4 py-2 rounded-full text-xs font-semibold text-[#0B130F] shadow-[0_2px_8px_rgba(11,19,15,0.02)]">
+                class="inline-flex items-center gap-2.5 bg-white border border-[#DEE2E7] px-4 py-2 rounded-full text-xs font-semibold text-[#181B21] shadow-[0_2px_8px_rgba(11,19,15,0.02)]">
                 <x-heroicon-o-calendar-days class="w-4 h-4 text-slate-400" />
                 <span>{{ now()->translatedFormat('d F Y') }}</span>
             </div>
@@ -20,25 +20,14 @@
     <!-- START: Main Layout Grid (2 Columns: Primary + Performance Pane) -->
     <div class="space-y-6">
 
-        <!-- TOP AREA: 3 Bento Stat Cards (Spark Admin Style) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Card 1: Alert Dark Navy Banner Card -->
+        <!-- TOP AREA: 3 Bento Stat Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Card 1: Valuasi Aset Banner Card -->
             <div class="alert-spark-card">
-                <!-- Inline SVG geometric decoration (Amber 6-pointed star with rounded caps) -->
-                <svg class="alert-spark-bg-shape" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g transform="translate(50,50)">
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916"
-                            transform="rotate(60)" />
-                        <rect x="-6" y="-45" width="12" height="90" rx="6" ry="6" fill="#ffa916"
-                            transform="rotate(120)" />
-                    </g>
-                </svg>
-
                 <div class="relative z-10">
                     <span class="alert-spark-badge mb-3">Valuasi Aset</span>
-                    <div class="alert-spark-text">Perolehan Rp {{ number_format($totalNilaiAset, 0, ',', '.') }}</div>
-                    <div class="text-xs text-slate-300 font-medium mt-1.5">
+                    <div class="alert-spark-text tabular-nums">Perolehan Rp {{ number_format($totalNilaiAset, 0, ',', '.') }}</div>
+                    <div class="text-xs text-slate-300 font-medium mt-1.5 tabular-nums">
                         Nilai buku saat ini: <span class="text-[#ffa916] font-bold">Rp
                             {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
                     </div>
@@ -62,10 +51,10 @@
                         </span>
                     </div>
                     <div class="stat-value-spark">{{ $totalRuangan }} <span
-                            class="text-base font-bold text-[#6C7E75]">Ruang</span></div>
+                            class="text-base font-bold text-[#495465]">Ruang</span></div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-[#E9EFEF] flex items-center justify-between text-xs">
-                    <span class="text-[#6C7E75] font-medium">Ruangan aktif & fasilitas</span>
+                <div class="mt-4 pt-3 border-t border-[#DEE2E7] flex items-center justify-between text-xs">
+                    <span class="text-[#495465] font-medium">Ruangan aktif & fasilitas</span>
                     @if (in_array(auth()->user()->role, ['admin', 'dosen_tendik']))
                         <a href="{{ route('ruangan.index') }}" class="font-semibold text-[#120F8B] hover:underline">Kelola &rarr;</a>
                     @endif
@@ -82,10 +71,10 @@
                         </span>
                     </div>
                     <div class="stat-value-spark">{{ number_format($totalBarang) }} <span
-                            class="text-base font-bold text-[#6C7E75]">Unit</span></div>
+                            class="text-base font-bold text-[#495465]">Unit</span></div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-[#E9EFEF] flex items-center justify-between text-xs">
-                    <span class="text-[#6C7E75] font-medium">Inventaris tercatat (DIR/DBR)</span>
+                <div class="mt-4 pt-3 border-t border-[#DEE2E7] flex items-center justify-between text-xs">
+                    <span class="text-[#495465] font-medium">Inventaris tercatat (DIR/DBR)</span>
                     <a href="{{ route('barang.index') }}" class="font-semibold text-[#120F8B] hover:underline">Lihat Data &rarr;</a>
                 </div>
             </div>
@@ -101,22 +90,22 @@
                 <!-- Primary Bar Chart: Distribusi Aset per Gedung (Revenue Chart Style) -->
                 <div class="card-spark">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                        <h2 class="text-base font-bold text-[#0B130F]">Distribusi Aset per Gedung</h2>
+                        <h2 class="text-base font-bold text-[#181B21]">Distribusi Aset per Gedung</h2>
                         <!-- Custom Static Legends -->
                         <div class="flex items-center gap-4">
-                            <div class="flex items-center gap-1.5 text-xs font-semibold text-[#6C7E75]">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#0A0E2E]"></span>
+                            <div class="flex items-center gap-1.5 text-xs font-semibold text-[#495465]">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#120F8B]"></span>
                                 <span>Total Barang</span>
                             </div>
-                            <div class="flex items-center gap-1.5 text-xs font-semibold text-[#6C7E75]">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#ffa916]"></span>
+                            <div class="flex items-center gap-1.5 text-xs font-semibold text-[#495465]">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
                                 <span>Kondisi Baik</span>
                             </div>
                         </div>
                     </div>
                     <div class="mb-2">
                         <span
-                            class="text-2xl font-extrabold text-[#0B130F] tracking-tight">{{ number_format($totalBarang) }}
+                            class="text-2xl font-extrabold text-[#181B21] tracking-tight">{{ number_format($totalBarang) }}
                             Unit</span>
                     </div>
                     <div id="revenue-chart" class="w-full"></div>
@@ -126,12 +115,12 @@
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
 
                     <!-- Column: Transaction List (Barang Ditambahkan Terbaru) -->
-                    <div class="md:col-span-7 card-spark flex flex-col justify-between">
+                    <div class="md:col-span-12 card-spark flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#E9EFEF]">
-                                <h2 class="text-sm font-bold text-[#0B130F]">Barang Ditambahkan Terbaru</h2>
+                            <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#DEE2E7]">
+                                <h2 class="text-sm font-bold text-[#181B21]">Barang Ditambahkan Terbaru</h2>
                                 <a href="{{ route('barang.index') }}"
-                                    class="text-xs font-bold text-[#120F8B] hover:text-[#ffa916] transition-colors">
+                                    class="text-xs font-bold text-[#120F8B] hover:text-[#120F8B] transition-colors">
                                     Lihat Semua
                                 </a>
                             </div>
@@ -145,86 +134,27 @@
                                                 {{ strtoupper(substr($b->nama_barang, 0, 2)) }}
                                             </div>
                                             <div class="min-w-0">
-                                                <div class="text-xs font-bold text-[#0B130F] truncate">{{ $b->nama_barang }}
+                                                <div class="text-xs font-bold text-[#181B21] truncate">{{ $b->nama_barang }}
                                                 </div>
-                                                <div class="text-[11px] text-[#6C7E75] truncate">
+                                                <div class="text-xs text-[#495465] truncate">
                                                     {{ $b->created_at ? $b->created_at->format('d M Y') : 'Terdata' }} •
                                                     {{ $b->ruangan?->nama_ruang ?? 'Gudang' }}
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0 ml-2">
-                                            <div class="text-xs font-extrabold text-[#0B130F]">{{ $b->jumlah }}
+                                            <div class="text-xs font-extrabold text-[#181B21]">{{ $b->jumlah }}
                                                 {{ $b->satuan }}</div>
                                             <div
-                                                class="text-[10px] font-bold {{ $b->kondisi_baik > 0 ? 'text-emerald-600' : 'text-amber-600' }}">
+                                                class="text-xs font-bold {{ $b->kondisi_baik > 0 ? 'text-emerald-600' : 'text-amber-600' }}">
                                                 {{ $b->kondisi_baik > 0 ? $b->kondisi_baik . ' Baik' : 'Butuh Cek' }}
                                             </div>
                                         </div>
                                     </div>
                                 @empty
-                                    <div class="py-8 text-center text-xs text-[#6C7E75]">Belum ada data barang terbaru.
+                                    <div class="py-8 text-center text-xs text-[#495465]">Belum ada data barang terbaru.
                                     </div>
                                 @endforelse
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Column: Product Overview (Ringkasan Kelayakan Sarpras) -->
-                    <div class="md:col-span-5 card-spark flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#E9EFEF]">
-                                <h2 class="text-sm font-bold text-[#0B130F]">Status Kelayakan</h2>
-                                <span class="text-[11px] font-bold text-[#6C7E75]">{{ $totalBarang }} Unit</span>
-                            </div>
-
-                            <div class="space-y-4">
-                                <!-- Progress 1: Kondisi Baik -->
-                                <div>
-                                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                                        <span class="text-[#0B130F]">Kondisi Baik</span>
-                                        <span class="text-emerald-600">{{ $jumlahBaik }} ({{ $persenBaik }}%)</span>
-                                    </div>
-                                    <div class="spark-progress-track">
-                                        <div class="spark-progress-fill bg-emerald-500"
-                                            style="width: {{ $persenBaik }}%;"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Progress 2: Rusak Ringan -->
-                                <div>
-                                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                                        <span class="text-[#0B130F]">Rusak Ringan (RR)</span>
-                                        <span class="text-[#b45309]">{{ $jumlahRusakRingan }} ({{ $persenRR }}%)</span>
-                                    </div>
-                                    <div class="spark-progress-track">
-                                        <div class="spark-progress-fill bg-[#ffa916]" style="width: {{ $persenRR }}%;">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Progress 3: Rusak Berat -->
-                                <div>
-                                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                                        <span class="text-[#0B130F]">Rusak Berat (RB)</span>
-                                        <span class="text-rose-600">{{ $jumlahRusakBerat }} ({{ $persenRB }}%)</span>
-                                    </div>
-                                    <div class="spark-progress-track">
-                                        <div class="spark-progress-fill bg-rose-500" style="width: {{ $persenRB }}%;">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Progress 4: Ruangan Terdata -->
-                                <div>
-                                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                                        <span class="text-[#0B130F]">Kapasitas Ruang DIR</span>
-                                        <span class="text-[#0A0E2E]">{{ $totalRuangan }} Ruang</span>
-                                    </div>
-                                    <div class="spark-progress-track">
-                                        <div class="spark-progress-fill bg-[#0A0E2E]" style="width: 100%;"></div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -240,36 +170,36 @@
                 <div class="card-spark flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <h2 class="text-base font-bold text-[#0B130F]">Kondisi Fisik Barang</h2>
+                            <h2 class="text-base font-bold text-[#181B21]">Kondisi Fisik Barang</h2>
                         </div>
 
                         <!-- Donut Chart Canvas Container -->
                         <div id="views-chart" class="my-2 flex items-center justify-center"></div>
 
                         <!-- Custom Static Legends below the chart (Spark Admin Style) -->
-                        <div class="grid grid-cols-1 gap-2 pt-4 border-t border-[#E9EFEF] text-xs font-semibold">
+                        <div class="grid grid-cols-1 gap-2 pt-4 border-t border-[#DEE2E7] text-xs font-semibold">
                             <div class="flex items-center justify-between">
-                                <span class="flex items-center gap-2 text-[#6C7E75]">
+                                <span class="flex items-center gap-2 text-[#495465]">
                                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                                     Kondisi Baik
                                 </span>
-                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahBaik) }}
+                                <span class="font-bold text-[#181B21]">{{ number_format($jumlahBaik) }}
                                     ({{ $persenBaik }}%)</span>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="flex items-center gap-2 text-[#6C7E75]">
+                                <span class="flex items-center gap-2 text-[#495465]">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#ffa916]"></span>
                                     Rusak Ringan
                                 </span>
-                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahRusakRingan) }}
+                                <span class="font-bold text-[#181B21]">{{ number_format($jumlahRusakRingan) }}
                                     ({{ $persenRR }}%)</span>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="flex items-center gap-2 text-[#6C7E75]">
+                                <span class="flex items-center gap-2 text-[#495465]">
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                                     Rusak Berat
                                 </span>
-                                <span class="font-bold text-[#0B130F]">{{ number_format($jumlahRusakBerat) }}
+                                <span class="font-bold text-[#181B21]">{{ number_format($jumlahRusakBerat) }}
                                     ({{ $persenRB }}%)</span>
                             </div>
                         </div>
@@ -316,7 +246,7 @@
                         zoom: { enabled: false },
                         fontFamily: 'Plus Jakarta Sans, sans-serif'
                     },
-                    colors: ['#0A0E2E', '#ffa916'], // Deep Navy (Total), Amber (Baik)
+                    colors: ['#120F8B', '#10B981'], // Navy (Total), Hijau (Baik)
                     states: {
                         hover: { filter: { type: 'none' } }
                     },
@@ -354,7 +284,7 @@
                         axisTicks: { show: false }
                     },
                     yaxis: {
-                        labels: { show: false } // Sembunyikan angka absolut sumbu Y agar bersih seperti Spark
+                        labels: { show: true, style: { colors: '#495465', fontSize: '12px' } }
                     },
                     fill: { opacity: 1 },
                     tooltip: {

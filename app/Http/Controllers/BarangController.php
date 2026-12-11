@@ -62,6 +62,10 @@ class BarangController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        if ($request->ajax()) {
+            return view('barang._table', compact('barang'));
+        }
+
         $gedungList = Gedung::orderBy('nama_gedung')->get();
         $jenisList = JenisBarang::orderBy('nama_jenis')->get();
         $ruanganQuery = Ruangan::with('gedung')->orderBy('nama_ruang');
@@ -81,10 +85,6 @@ class BarangController extends Controller
             ->orderByDesc('total_unit')
             ->orderBy('jenis_barang.nama_jenis')
             ->get();
-
-        if ($request->ajax()) {
-            return view('barang._table', compact('barang'));
-        }
 
         return view('barang.index', compact('barang', 'gedungList', 'jenisList', 'ruanganList', 'kategoriTabs', 'totalSemuaBarang'));
     }

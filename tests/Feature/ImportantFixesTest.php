@@ -329,4 +329,25 @@ class ImportantFixesTest extends TestCase
             ->assertOk()
             ->assertSee(route('profile.edit'), false);
     }
+
+    public function test_pengguna_index_dan_ajax_filter_berjalan_portabel_dan_konsisten(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'aktif', 'nama' => 'Admin Utama']);
+        User::factory()->create(['role' => null, 'status' => 'pending', 'nama' => 'Calon Pending']);
+
+        $res = $this->actingAs($admin)->get(route('pengguna.index'));
+        $res->assertOk()
+            ->assertSee('Calon Pending')
+            ->assertSee('Admin Utama');
+
+        $this->assertSame(1, $res->viewData('jumlahPending'));
+        $this->assertSame(2, $res->viewData('totalPengguna'));
+
+        $this->actingAs($admin)
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->get(route('pengguna.index', ['status' => 'pending']))
+            ->assertOk()
+            ->assertSee('Calon Pending')
+            ->assertDontSee('Admin Utama');
+    }
 }

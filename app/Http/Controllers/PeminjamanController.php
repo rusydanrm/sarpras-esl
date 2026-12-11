@@ -13,23 +13,12 @@ class PeminjamanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Peminjaman::with(['ruangan.gedung', 'barang.ruangan', 'peminjam']);
+        $isTerbatas = in_array(auth()->user()->role, ['dosen_tendik', 'teknisi']);
 
-        if (in_array(auth()->user()->role, ['dosen_tendik', 'teknisi'])) {
+        $query = Peminjaman::with(['ruangan.gedung', 'barang.ruangan', 'peminjam']);
+        if ($isTerbatas) {
             $query->where('user_id', auth()->id());
         }
-
-        $baseQuery = Peminjaman::query();
-        if (in_array(auth()->user()->role, ['dosen_tendik', 'teknisi'])) {
-            $baseQuery->where('user_id', auth()->id());
-        }
-
-        $statusCounts = (clone $baseQuery)
-            ->select('status', DB::raw('count(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->toArray();
-        $totalSemua = array_sum($statusCounts);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -49,13 +38,26 @@ class PeminjamanController extends Controller
         }
 
         $peminjaman = $query->orderByDesc('tanggal_mulai')->paginate(10)->withQueryString();
-        $isPimpinan = auth()->user()->role === 'pimpinan';
-        $ruanganList = $isPimpinan ? collect() : Ruangan::with('gedung')->orderBy('nama_ruang')->get();
-        $barangList = $isPimpinan ? collect() : Barang::with('ruangan')->orderBy('nama_barang')->get();
 
         if ($request->ajax()) {
             return view('peminjaman._table', compact('peminjaman'));
         }
+
+        $baseQuery = Peminjaman::query();
+        if ($isTerbatas) {
+            $baseQuery->where('user_id', auth()->id());
+        }
+
+        $statusCounts = $baseQuery
+            ->select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
+        $totalSemua = array_sum($statusCounts);
+
+        $isPimpinan = auth()->user()->role === 'pimpinan';
+        $ruanganList = $isPimpinan ? collect() : Ruangan::with('gedung')->orderBy('nama_ruang')->get();
+        $barangList = $isPimpinan ? collect() : Barang::with('ruangan')->orderBy('nama_barang')->get();
 
         return view('peminjaman.index', compact('peminjaman', 'ruanganList', 'barangList', 'statusCounts', 'totalSemua'));
     }

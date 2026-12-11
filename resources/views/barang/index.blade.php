@@ -27,6 +27,9 @@
         tambahOpen: {{ $errors->any() && $modalTarget === 'tambah' ? 'true' : 'false' }},
         kategoriAktif: '{{ request('jenis_id', '') }}',
         jenisMasaPakaiMap: {{ Illuminate\Support\Js::from($jenisList->pluck('masa_pakai_tahun', 'jenis_id')) }},
+        bukaTambah() {
+            this.tambahOpen = true;
+        },
         pilihKategori(id) {
             this.kategoriAktif = id;
             document.getElementById('inputJenisId').value = id;
@@ -60,37 +63,29 @@
         }
     }">
 
-        <!-- Page Header ala Spark Admin -->
+        <!-- Page Header -->
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
             <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0A0E2E] text-[#ffa916] text-xs shadow-xs">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 16 16">
-                            <path d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1z"/>
-                        </svg>
-                    </span>
-                    <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Data Barang</h1>
-                </div>
+                <h1 class="text-2xl font-bold tracking-tight text-[#181B21]">Data Barang</h1>
             </div>
             
             <div class="flex items-center gap-3">
-                <div class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#E9EFEF] rounded-xl text-xs font-semibold text-[#0A0E2E] shadow-2xs">
-                    <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-                    <span>Total Aset: <strong class="text-[#0A0E2E] font-bold">{{ number_format($totalSemuaBarang, 0, ',', '.') }}</strong> Unit</span>
+                <div class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#DEE2E7] rounded-xl text-xs font-semibold text-[#181B21] shadow-sm tabular-nums">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                    <span>Total Aset: <strong class="text-[#181B21] font-bold">{{ number_format($totalSemuaBarang, 0, ',', '.') }}</strong> Unit</span>
                 </div>
                 @if (in_array(auth()->user()->role, ['admin', 'dosen_tendik']))
-                    <button type="button" @click="tambahOpen = true"
-                        class="px-4 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
+                    <x-ui.button variant="primary" @click="bukaTambah()">
                         <x-heroicon-o-plus class="w-4 h-4 stroke-2" />
                         <span>Tambah Barang</span>
-                    </button>
+                    </x-ui.button>
                 @endif
             </div>
         </div>
 
         <!-- Success & Error Alerts -->
         @if (session('success'))
-            <div class="mb-5 p-4 bg-emerald-50 border border-emerald-200/80 rounded-2xl flex items-center gap-3 text-sm text-emerald-800 shadow-2xs">
+            <div role="status" class="mb-5 p-4 bg-emerald-50 border border-emerald-200/80 rounded-2xl flex items-center gap-3 text-sm text-emerald-800 shadow-sm">
                 <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
                     <x-heroicon-o-check-circle class="w-5 h-5" />
                 </div>
@@ -98,7 +93,7 @@
             </div>
         @endif
         @if ($errors->any())
-            <div class="mb-5 p-4 bg-rose-50 border border-rose-200/80 rounded-2xl flex items-start gap-3 text-sm text-rose-800 shadow-2xs">
+            <div role="alert" class="mb-5 p-4 bg-rose-50 border border-rose-200/80 rounded-2xl flex items-start gap-3 text-sm text-rose-800 shadow-sm">
                 <div class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0 mt-0.5">
                     <x-heroicon-o-exclamation-triangle class="w-5 h-5" />
                 </div>
@@ -113,7 +108,7 @@
             </div>
         @endif
 
-        {{-- Category Tabs / Pills ala Spark Admin --}}
+        {{-- Category Tabs / Pills --}}
         <div x-data="{
                 isDown: false,
                 startX: 0,
@@ -133,30 +128,23 @@
                     const x = e.pageX - $el.offsetLeft;
                     const walk = (x - this.startX) * 1.5;
                     $el.scrollLeft = this.scrollLeft - walk;
-                },
-                handleWheel(e) {
-                    if (Math.abs(e.deltaX) < Math.abs(e.deltaY)) {
-                        $el.scrollLeft += e.deltaY;
-                        e.preventDefault();
-                    }
                 }
             }"
             @mousedown="handleMouseDown($event)"
             @mouseleave="handleMouseLeave()"
             @mouseup="handleMouseUp()"
             @mousemove="handleMouseMove($event)"
-            @wheel="handleWheel($event)"
             class="mb-4 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden select-none cursor-grab active:cursor-grabbing">
             <div class="flex items-center gap-2 min-w-max p-0.5">
                 <button type="button"
                     @click="if (!dragged) pilihKategori('')"
                     :class="kategoriAktif === '' 
-                        ? 'bg-[#0A0E2E] text-white shadow-xs font-semibold' 
-                        : 'bg-white border border-[#E9EFEF] text-[#495465] hover:bg-[#F4F6F5] hover:text-[#0A0E2E] font-medium'"
-                    class="px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer shadow-2xs">
+                        ? 'bg-[#0A0E2E] text-white shadow-sm font-semibold' 
+                        : 'bg-white border border-[#DEE2E7] text-[#495465] hover:bg-[#F7F8F9] hover:text-[#181B21] font-medium'"
+                    class="px-3.5 py-2 rounded-xl text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/40">
                     <span>Semua Kategori</span>
-                    <span :class="kategoriAktif === '' ? 'bg-[#ffa916] text-[#0A0E2E] font-bold' : 'bg-[#F4F6F5] text-[#6C7E75] font-semibold'"
-                        class="text-[11px] px-2 py-0.5 rounded-full transition-colors">
+                    <span :class="kategoriAktif === '' ? 'bg-[#ffa916] text-[#0A0E2E] font-bold' : 'bg-[#F7F8F9] text-[#495465] font-semibold'"
+                        class="text-xs px-2 py-0.5 rounded-full transition-colors tabular-nums">
                         {{ $totalSemuaBarang }}
                     </span>
                 </button>
@@ -165,12 +153,12 @@
                     <button type="button"
                         @click="if (!dragged) pilihKategori('{{ $kat->jenis_id }}')"
                         :class="kategoriAktif == '{{ $kat->jenis_id }}' 
-                            ? 'bg-[#0A0E2E] text-white shadow-xs font-semibold' 
-                            : 'bg-white border border-[#E9EFEF] text-[#495465] hover:bg-[#F4F6F5] hover:text-[#0A0E2E] font-medium'"
-                        class="px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer shadow-2xs">
+                            ? 'bg-[#0A0E2E] text-white shadow-sm font-semibold' 
+                            : 'bg-white border border-[#DEE2E7] text-[#495465] hover:bg-[#F7F8F9] hover:text-[#181B21] font-medium'"
+                        class="px-3.5 py-2 rounded-xl text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/40">
                         <span>{{ $kat->nama_jenis }}</span>
-                        <span :class="kategoriAktif == '{{ $kat->jenis_id }}' ? 'bg-[#ffa916] text-[#0A0E2E] font-bold' : 'bg-[#F4F6F5] text-[#6C7E75] font-semibold'"
-                            class="text-[11px] px-2 py-0.5 rounded-full transition-colors">
+                        <span :class="kategoriAktif == '{{ $kat->jenis_id }}' ? 'bg-[#ffa916] text-[#0A0E2E] font-bold' : 'bg-[#F7F8F9] text-[#495465] font-semibold'"
+                            class="text-xs px-2 py-0.5 rounded-full transition-colors tabular-nums">
                             {{ $kat->total_unit }}
                         </span>
                     </button>
@@ -178,51 +166,50 @@
             </div>
         </div>
 
-        <!-- Filter Toolbar ala Spark Admin Header Control -->
-        <div class="bg-white rounded-2xl border border-[#E9EFEF] p-3.5 sm:p-4 mb-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)]">
-            <form id="filterForm" method="GET" @submit.prevent class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <!-- Filter Toolbar -->
+        <div class="bg-white rounded-2xl border border-[#DEE2E7] p-3.5 sm:p-4 mb-5 shadow-sm">
+            <form id="filterForm" method="GET" @submit.prevent class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-3">
                 <input type="hidden" name="jenis_id" id="inputJenisId" value="{{ request('jenis_id') }}">
                 
                 <!-- Search Input Box -->
-                <div class="relative flex-1 max-w-md">
-                    <x-heroicon-o-magnifying-glass class="w-4 h-4 text-[#6C7E75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <div class="relative sm:col-span-2 lg:flex-1">
+                    <x-heroicon-o-magnifying-glass class="w-4 h-4 text-[#495465] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input type="text" name="cari" id="inputCari" value="{{ request('cari') }}" 
-                        placeholder="Cari nama barang, kode, merek..."
+                        placeholder="Cari nama barang, kode, merek…"
                         aria-label="Cari nama barang, kode, atau merek"
                         x-on:input.debounce.400ms="terapkanFilter()"
-                        class="w-full pl-10 pr-4 py-2.5 text-xs bg-[#FDFDFD] border border-[#E9EFEF] rounded-xl text-[#0A0E2E] placeholder-[#9EA9B9] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" />
+                        class="w-full pl-10 pr-4 py-2.5 min-h-[42px] text-base sm:text-sm bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] placeholder-[#9EA9B9] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-medium" />
                 </div>
 
                 <!-- Dropdown Filters -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="w-full sm:w-44">
-                        <select name="gedung_id" id="selectGedung" aria-label="Filter berdasarkan gedung" x-on:change="terapkanFilter()"
-                            class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
-                            <option value="">Semua Gedung</option>
-                            @foreach ($gedungList as $g)
-                                <option value="{{ $g->gedung_id }}" @selected(request('gedung_id') == $g->gedung_id)>{{ $g->nama_gedung }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="w-full sm:w-40">
-                        <select name="kondisi" id="selectKondisi" aria-label="Filter berdasarkan kondisi barang" x-on:change="terapkanFilter()"
-                            class="w-full px-3 py-2.5 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#495465] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium cursor-pointer">
-                            <option value="">Semua Kondisi</option>
-                            @foreach (['Baik', 'Rusak Ringan', 'Rusak Berat'] as $k)
-                                <option value="{{ $k }}" @selected(request('kondisi') == $k)>{{ $k }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <button type="button" 
-                        @click="resetFilter()"
-                        title="Reset Filter"
-                        class="px-3.5 py-2.5 text-xs text-[#6C7E75] hover:text-[#0A0E2E] hover:bg-[#F4F6F5] border border-[#E9EFEF] rounded-xl font-medium transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                        <x-heroicon-o-arrow-path class="w-3.5 h-3.5" />
-                        <span class="hidden md:inline">Reset</span>
-                    </button>
+                <div class="w-full lg:w-48">
+                    <select name="gedung_id" id="selectGedung" aria-label="Filter berdasarkan gedung" x-on:change="terapkanFilter()"
+                        class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-medium cursor-pointer">
+                        <option value="">Semua Gedung</option>
+                        @foreach ($gedungList as $g)
+                            <option value="{{ $g->gedung_id }}" @selected(request('gedung_id') == $g->gedung_id)>{{ $g->nama_gedung }}</option>
+                        @endforeach
+                    </select>
                 </div>
+
+                <div class="w-full lg:w-44">
+                    <select name="kondisi" id="selectKondisi" aria-label="Filter berdasarkan kondisi barang" x-on:change="terapkanFilter()"
+                        class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-medium cursor-pointer">
+                        <option value="">Semua Kondisi</option>
+                        @foreach (['Baik', 'Rusak Ringan', 'Rusak Berat'] as $k)
+                            <option value="{{ $k }}" @selected(request('kondisi') == $k)>{{ $k }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <button type="button" 
+                    @click="resetFilter()"
+                    aria-label="Reset filter"
+                    title="Reset filter"
+                    class="sm:col-span-2 lg:col-span-1 lg:w-auto px-3.5 py-2.5 min-h-[42px] text-xs sm:text-sm text-[#495465] hover:text-[#181B21] hover:bg-[#F7F8F9] border border-[#DEE2E7] rounded-xl font-semibold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/25">
+                    <x-heroicon-o-arrow-path class="w-4 h-4" />
+                    <span>Reset</span>
+                </button>
             </form>
         </div>
 
@@ -231,20 +218,8 @@
             @include('barang._table', ['barang' => $barang])
         </div>
 
-        {{-- Modal Edit Barang ala Spark Admin --}}
-        <x-ui.modal open="modalOpen" maxWidth="lg">
-            <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[#E9EFEF]">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#0A0E2E]/5 border border-[#E9EFEF] flex items-center justify-center text-[#0A0E2E] shrink-0">
-                        <x-heroicon-o-pencil-square class="w-5 h-5 text-[#0A0E2E]" />
-                    </div>
-                    <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Edit Data Barang</h2>
-                </div>
-                <button type="button" @click="modalOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1.5 rounded-lg hover:bg-[#F4F6F5] transition-colors cursor-pointer">
-                    <x-heroicon-o-x-mark class="w-5 h-5" />
-                </button>
-            </div>
-
+        {{-- Modal Edit Barang --}}
+        <x-ui.modal open="modalOpen" title="Edit Data Barang" maxWidth="lg">
             <form method="POST" :action="editData ? `/barang/${editData.barang_id}` : ''">
                 @csrf
                 <input type="hidden" name="_method" value="PUT">
@@ -279,36 +254,36 @@
                             <x-ui.input label="Masa Manfaat Khusus (Thn)" type="number" name="masa_manfaat" min="1" max="50"
                                 x-bind:value="editData?.masa_manfaat ?? ''"
                                 x-bind:placeholder="'Otomatis: ' + (jenisMasaPakaiMap[editData?.jenis_id] ?? 5) + ' thn'" />
-                            <p class="text-[10px] text-[#9EA9B9] mt-1">Kosongkan agar otomatis ikut kategori/default (5 thn).</p>
+                            <p class="text-xs text-[#495465] mt-1">Kosongkan agar otomatis ikut kategori/default (5 thn).</p>
                         </div>
                     </div>
 
                     <!-- Kondisi & Unit Group -->
-                    <div class="border border-[#E9EFEF] rounded-2xl p-4 bg-[#F8FAF9]">
+                    <div class="border border-[#DEE2E7] rounded-2xl p-4 bg-[#F7F8F9]">
                         <div class="flex items-center justify-between mb-3">
-                            <label class="text-xs font-bold text-[#0A0E2E]">Kondisi & Jumlah Unit</label>
-                            <span class="text-xs bg-[#0A0E2E] text-white px-2.5 py-0.5 rounded-full font-bold">
+                            <span class="text-xs font-bold text-[#181B21]">Kondisi & Jumlah Unit</span>
+                            <span class="text-xs bg-[#0A0E2E] text-white px-2.5 py-0.5 rounded-full font-bold tabular-nums">
                                 Total: <span x-text="(parseInt(editData?.kondisi_baik)||0) + (parseInt(editData?.kondisi_rusak_ringan)||0) + (parseInt(editData?.kondisi_rusak_berat)||0)"></span> Unit
                             </span>
                         </div>
-                        <div class="grid grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <label class="text-[11px] font-semibold text-emerald-700 block mb-1">Baik</label>
-                                <input type="number" name="kondisi_baik" min="0" x-bind:value="editData?.kondisi_baik ?? 0"
+                                <label for="edit_kondisi_baik" class="text-xs font-semibold text-emerald-700 block mb-1.5">Baik</label>
+                                <input type="number" id="edit_kondisi_baik" name="kondisi_baik" min="0" x-bind:value="editData?.kondisi_baik ?? 0"
                                     x-on:input="if (editData) editData.kondisi_baik = $event.target.value" required
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-semibold" />
+                                    class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm tabular-nums bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-semibold" />
                             </div>
                             <div>
-                                <label class="text-[11px] font-semibold text-amber-700 block mb-1">Rusak Ringan</label>
-                                <input type="number" name="kondisi_rusak_ringan" min="0" x-bind:value="editData?.kondisi_rusak_ringan ?? 0"
+                                <label for="edit_kondisi_rr" class="text-xs font-semibold text-amber-700 block mb-1.5">Rusak Ringan</label>
+                                <input type="number" id="edit_kondisi_rr" name="kondisi_rusak_ringan" min="0" x-bind:value="editData?.kondisi_rusak_ringan ?? 0"
                                     x-on:input="if (editData) editData.kondisi_rusak_ringan = $event.target.value" required
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-semibold" />
+                                    class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm tabular-nums bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-semibold" />
                             </div>
                             <div>
-                                <label class="text-[11px] font-semibold text-rose-700 block mb-1">Rusak Berat</label>
-                                <input type="number" name="kondisi_rusak_berat" min="0" x-bind:value="editData?.kondisi_rusak_berat ?? 0"
+                                <label for="edit_kondisi_rb" class="text-xs font-semibold text-rose-700 block mb-1.5">Rusak Berat</label>
+                                <input type="number" id="edit_kondisi_rb" name="kondisi_rusak_berat" min="0" x-bind:value="editData?.kondisi_rusak_berat ?? 0"
                                     x-on:input="if (editData) editData.kondisi_rusak_berat = $event.target.value" required
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-semibold" />
+                                    class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm tabular-nums bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-semibold" />
                             </div>
                         </div>
                     </div>
@@ -325,41 +300,22 @@
                             placeholder="Contoh: 3 untuk AC tiap 3 bln" />
                     </div>
 
-                    <div>
-                        <label class="text-xs font-semibold text-[#495465] block mb-1.5">Keterangan Tambahan</label>
-                        <textarea name="keterangan" rows="2" 
-                            class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" 
-                            x-bind:value="editData?.keterangan ?? ''"
-                            placeholder="Catatan khusus atau spesifikasi teknis barang..."></textarea>
-                    </div>
+                    <x-ui.textarea label="Keterangan Tambahan" name="keterangan" rows="2"
+                        x-bind:value="editData?.keterangan ?? ''"
+                        placeholder="Catatan khusus atau spesifikasi teknis barang…" />
                 </div>
 
-                <div class="flex justify-end gap-2.5 mt-6 pt-4 border-t border-[#E9EFEF]">
+                <div class="flex justify-end gap-2.5 mt-6 pt-4 border-t border-[#DEE2E7]">
                     <x-ui.button type="button" variant="outline" @click="modalOpen = false">Batal</x-ui.button>
-                    <button type="submit"
-                        class="px-5 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] active:scale-95 cursor-pointer">
-                        Simpan Perubahan
-                    </button>
+                    <x-ui.button type="submit" variant="primary">Simpan Perubahan</x-ui.button>
                 </div>
             </form>
         </x-ui.modal>
 
-        {{-- Modal Tambah Barang ala Spark Admin --}}
+        {{-- Modal Tambah Barang --}}
         @if ($bolehKelolaBarang)
         @php $isTambahOld = $modalTarget === 'tambah'; @endphp
-        <x-ui.modal open="tambahOpen" maxWidth="lg">
-            <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[#E9EFEF]">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#0A0E2E] flex items-center justify-center text-[#ffa916] shrink-0 shadow-xs">
-                        <x-heroicon-o-plus class="w-5 h-5 stroke-2" />
-                    </div>
-                    <h2 class="text-lg font-bold text-[#0A0E2E] leading-tight">Tambah Barang Baru</h2>
-                </div>
-                <button type="button" @click="tambahOpen = false" class="text-[#6C7E75] hover:text-[#0A0E2E] p-1.5 rounded-lg hover:bg-[#F4F6F5] transition-colors cursor-pointer">
-                    <x-heroicon-o-x-mark class="w-5 h-5" />
-                </button>
-            </div>
-
+        <x-ui.modal open="tambahOpen" title="Tambah Barang Baru" maxWidth="lg">
             <form method="POST" action="{{ route('barang.store-global') }}"
                 x-data="{
                     baik: {{ (int) ($isTambahOld ? old('kondisi_baik', 1) : 1) }},
@@ -405,33 +361,33 @@
                             <x-ui.input label="Masa Manfaat Khusus (Thn)" type="number" name="masa_manfaat" min="1" max="50"
                                 value="{{ $isTambahOld ? old('masa_manfaat') : '' }}"
                                 x-bind:placeholder="'Otomatis: ' + (jenisMasaPakaiMap[jenisId] ?? 5) + ' thn'" />
-                            <p class="text-[10px] text-[#9EA9B9] mt-1">Kosongkan agar otomatis ikut kategori/default (5 thn).</p>
+                            <p class="text-xs text-[#495465] mt-1">Kosongkan agar otomatis ikut kategori/default (5 thn).</p>
                         </div>
                     </div>
 
                     <!-- Kondisi & Unit Group -->
-                    <div class="border border-[#E9EFEF] rounded-2xl p-4 bg-[#F8FAF9]">
+                    <div class="border border-[#DEE2E7] rounded-2xl p-4 bg-[#F7F8F9]">
                         <div class="flex items-center justify-between mb-3">
-                            <label class="text-xs font-bold text-[#0A0E2E]">Kondisi & Jumlah Unit</label>
-                            <span class="text-xs bg-[#0A0E2E] text-white px-2.5 py-0.5 rounded-full font-bold">
+                            <span class="text-xs font-bold text-[#181B21]">Kondisi & Jumlah Unit</span>
+                            <span class="text-xs bg-[#0A0E2E] text-white px-2.5 py-0.5 rounded-full font-bold tabular-nums">
                                 Total: <span x-text="(parseInt(baik)||0) + (parseInt(rr)||0) + (parseInt(rb)||0)"></span> Unit
                             </span>
                         </div>
-                        <div class="grid grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <label class="text-[11px] font-semibold text-emerald-700 block mb-1">Baik</label>
-                                <input type="number" name="kondisi_baik" min="0" x-model="baik" required
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-semibold" />
+                                <label for="tambah_kondisi_baik" class="text-xs font-semibold text-emerald-700 block mb-1.5">Baik</label>
+                                <input type="number" id="tambah_kondisi_baik" name="kondisi_baik" min="0" x-model="baik" required
+                                    class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm tabular-nums bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-semibold" />
                             </div>
                             <div>
-                                <label class="text-[11px] font-semibold text-amber-700 block mb-1">Rusak Ringan</label>
-                                <input type="number" name="kondisi_rusak_ringan" min="0" x-model="rr" required
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-semibold" />
+                                <label for="tambah_kondisi_rr" class="text-xs font-semibold text-amber-700 block mb-1.5">Rusak Ringan</label>
+                                <input type="number" id="tambah_kondisi_rr" name="kondisi_rusak_ringan" min="0" x-model="rr" required
+                                    class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm tabular-nums bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-semibold" />
                             </div>
                             <div>
-                                <label class="text-[11px] font-semibold text-rose-700 block mb-1">Rusak Berat</label>
-                                <input type="number" name="kondisi_rusak_berat" min="0" x-model="rb" required
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#E9EFEF] rounded-xl text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 font-semibold" />
+                                <label for="tambah_kondisi_rb" class="text-xs font-semibold text-rose-700 block mb-1.5">Rusak Berat</label>
+                                <input type="number" id="tambah_kondisi_rb" name="kondisi_rusak_berat" min="0" x-model="rb" required
+                                    class="w-full px-3.5 py-2.5 min-h-[42px] text-base sm:text-sm tabular-nums bg-white border border-[#DEE2E7] rounded-xl text-[#181B21] focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] transition-colors font-semibold" />
                             </div>
                         </div>
                     </div>
@@ -448,20 +404,13 @@
                             placeholder="Contoh: 3 untuk AC tiap 3 bln" />
                     </div>
 
-                    <div>
-                        <label class="text-xs font-semibold text-[#495465] block mb-1.5">Keterangan Tambahan</label>
-                        <textarea name="keterangan" rows="2" 
-                            class="w-full border border-[#E9EFEF] rounded-xl px-3.5 py-2.5 text-xs text-[#0A0E2E] focus:outline-none focus:border-[#0A0E2E] focus:ring-2 focus:ring-[#ffa916]/30 transition-all font-medium" 
-                            placeholder="Catatan khusus atau rincian spesifikasi barang...">{{ $isTambahOld ? old('keterangan') : '' }}</textarea>
-                    </div>
+                    <x-ui.textarea label="Keterangan Tambahan" name="keterangan" rows="2"
+                        placeholder="Catatan khusus atau rincian spesifikasi barang…">{{ $isTambahOld ? old('keterangan') : '' }}</x-ui.textarea>
                 </div>
 
-                <div class="flex justify-end gap-2.5 mt-6 pt-4 border-t border-[#E9EFEF]">
+                <div class="flex justify-end gap-2.5 mt-6 pt-4 border-t border-[#DEE2E7]">
                     <x-ui.button type="button" variant="outline" @click="tambahOpen = false">Batal</x-ui.button>
-                    <button type="submit"
-                        class="px-5 py-2 bg-[#ffa916] text-[#0A0E2E] hover:bg-[#ffb738] rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(255,169,22,0.25)] hover:shadow-[0_6px_16px_rgba(255,169,22,0.35)] active:scale-95 cursor-pointer">
-                        Simpan Barang
-                    </button>
+                    <x-ui.button type="submit" variant="primary">Simpan Barang</x-ui.button>
                 </div>
             </form>
         </x-ui.modal>

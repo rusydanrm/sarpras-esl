@@ -25,10 +25,10 @@
 /* Spark Admin Custom Card & Stats Design System */
 .card-spark {
     background-color: #FFFFFF;
-    border: none;
-    border-radius: 24px;
-    padding: 1.75rem;
-    box-shadow: 0 10px 30px rgba(11, 19, 15, 0.04);
+    border: 1px solid #DEE2E7;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(24, 27, 33, 0.04);
     position: relative;
     overflow: hidden;
 }
@@ -36,30 +36,15 @@
 .alert-spark-card {
     background-color: #0A0E2E;
     color: #FFFFFF;
-    border-radius: 24px;
-    padding: 1.75rem;
-    min-height: 180px;
+    border-radius: 16px;
+    padding: 1.5rem;
+    min-height: 172px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(10, 14, 46, 0.15);
-}
-
-.alert-spark-bg-shape {
-    position: absolute;
-    bottom: -24px;
-    right: -24px;
-    width: 135px;
-    height: 135px;
-    opacity: 0.95;
-    pointer-events: none;
-    transform: rotate(15deg);
-    transition: transform 0.4s ease-in-out;
-}
-.alert-spark-card:hover .alert-spark-bg-shape {
-    transform: rotate(45deg) scale(1.08);
+    box-shadow: 0 6px 20px rgba(10, 14, 46, 0.14);
 }
 
 .alert-spark-badge {
@@ -68,11 +53,11 @@
     gap: 0.4rem;
     background-color: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
-    font-size: 0.725rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 0.35rem 0.85rem;
+    padding: 0.3rem 0.75rem;
     border-radius: 9999px;
-    margin-bottom: 1rem;
+    margin-bottom: 0.85rem;
 }
 .alert-spark-badge::before {
     content: '';
@@ -81,12 +66,11 @@
     height: 6px;
     background-color: #ffa916;
     border-radius: 9999px;
-    box-shadow: 0 0 8px #ffa916;
 }
 
 .alert-spark-date {
     font-size: 0.75rem;
-    color: #94A3B8;
+    color: #CBD5E1;
     margin-bottom: 0.35rem;
 }
 
@@ -95,7 +79,8 @@
     font-weight: 800;
     line-height: 1.35;
     color: #FFFFFF;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .alert-spark-link {
@@ -106,91 +91,32 @@
     align-items: center;
     gap: 0.35rem;
     margin-top: auto;
-    transition: all 0.2s ease;
+    border-radius: 0.5rem;
+    transition: color 0.15s ease, transform 0.15s ease;
 }
 .alert-spark-link:hover {
     color: #ffb738;
-    transform: translateX(3px);
+    transform: translateX(2px);
 }
-
-/* Promo Banner Card */
-.promo-banner-card {
-    background-color: #0A0E2E;
-    color: #FFFFFF;
-    border-radius: 24px;
-    padding: 1.75rem;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(10, 14, 46, 0.15);
-}
-.promo-banner-bg-shape {
-    position: absolute;
-    top: -20px;
-    right: -20px;
-    width: 110px;
-    height: 110px;
-    opacity: 0.9;
-    pointer-events: none;
-    transform: rotate(20deg);
-}
-.promo-title {
-    font-size: 1.05rem;
-    font-weight: 800;
-    line-height: 1.35;
-    margin-bottom: 0.5rem;
-    color: #FFFFFF;
-    position: relative;
-    z-index: 2;
-}
-.promo-desc {
-    font-size: 0.8rem;
-    color: #94A3B8;
-    margin-bottom: 1.25rem;
-    position: relative;
-    z-index: 2;
-}
-.btn-promo {
-    background-color: #ffa916;
-    color: #0A0E2E;
-    font-size: 0.85rem;
-    font-weight: 800;
-    padding: 0.65rem 1.25rem;
-    border-radius: 9999px;
-    border: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(255, 169, 22, 0.3);
-    position: relative;
-    z-index: 2;
-}
-.btn-promo:hover {
-    background-color: #ffb738;
-    transform: translateY(-1px);
+.alert-spark-link:focus-visible {
+    outline: 2px solid #ffa916;
+    outline-offset: 3px;
 }
 
 /* Stat Cards */
 .stat-label-spark {
     font-size: 0.875rem;
-    color: #6C7E75;
+    color: #495465;
     font-weight: 600;
 }
 .stat-value-spark {
-    font-size: 2rem;
+    font-size: 1.875rem;
     font-weight: 800;
-    color: #0B130F;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    margin: 0.4rem 0;
-}
-.trend-badge-spark {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.785rem;
-    font-weight: 700;
+    color: #181B21;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin: 0.35rem 0;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Transaction List Spark */
@@ -198,34 +124,34 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.85rem 1rem;
-    border-radius: 18px;
-    transition: background-color 0.2s ease;
+    padding: 0.75rem 0.875rem;
+    border-radius: 12px;
+    transition: background-color 0.15s ease;
 }
 .transaction-item-spark:hover {
-    background-color: #F4F6F5;
+    background-color: #F7F8F9;
 }
 
 /* Progress Spark */
 .spark-progress-track {
     width: 100%;
     height: 8px;
-    background-color: #E9EFEF;
+    background-color: #E2E8F0;
     border-radius: 9999px;
     overflow: hidden;
 }
 .spark-progress-fill {
     height: 100%;
     border-radius: 9999px;
-    transition: width 0.6s ease;
+    transition: width 0.4s ease;
 }
 
-/* Spark Admin Table Design System */
+/* Table Design System */
 .table-card-spark {
     background-color: #FFFFFF;
-    border-radius: 20px;
-    border: 1px solid #E9EFEF;
-    box-shadow: 0 4px 20px -2px rgba(10, 14, 46, 0.04);
+    border-radius: 16px;
+    border: 1px solid #DEE2E7;
+    box-shadow: 0 1px 3px rgba(24, 27, 33, 0.04);
     overflow: hidden;
     width: 100%;
 }
@@ -238,20 +164,22 @@
 }
 
 .table-spark-custom th {
-    background-color: #F8FAF9;
-    color: #6C7E75;
-    font-size: 0.725rem;
+    background-color: #F7F8F9;
+    color: #495465;
+    font-size: 0.75rem;
     text-transform: uppercase;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    padding: 0.875rem 1.25rem;
-    border-bottom: 1px solid #E9EFEF;
+    letter-spacing: 0.04em;
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid #DEE2E7;
+    white-space: nowrap;
 }
 
 .table-spark-custom td {
-    padding: 0.875rem 1.25rem;
-    border-bottom: 1px solid rgba(233, 239, 239, 0.7);
-    white-space: nowrap;
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid #EEF1F4;
+    color: #181B21;
+    font-size: 0.875rem;
 }
 
 .table-spark-custom tbody tr {
@@ -259,78 +187,85 @@
 }
 
 .table-spark-custom tbody tr:hover {
-    background-color: rgba(244, 246, 245, 0.65);
+    background-color: #F7F8F9;
 }
 
 .table-spark-custom tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* Action button items in table cell */
+/* Action button items in table cell (40px mobile, 36px desktop, accessible focus-visible) */
 .table-btn-action {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
-    border: 1px solid #E9EFEF;
+    border: 1px solid #DEE2E7;
     background-color: #FFFFFF;
     color: #495465;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 0.875rem;
-    transition: all 0.2s ease-in-out;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     text-decoration: none;
     cursor: pointer;
+    flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+    .table-btn-action {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+.table-btn-action:focus-visible {
+    outline: 2px solid #120F8B;
+    outline-offset: 2px;
 }
 
 .table-btn-action:hover {
-    background-color: #0A0E2E;
+    background-color: #120F8B;
     color: #FFFFFF;
-    border-color: #0A0E2E;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(10, 14, 46, 0.15);
+    border-color: #120F8B;
 }
 
 .table-btn-action.edit {
-    color: #2563EB;
+    color: #1D4ED8;
 }
 
 .table-btn-action.edit:hover {
-    background-color: #2563EB;
+    background-color: #1D4ED8;
     color: #FFFFFF;
-    border-color: #2563EB;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    border-color: #1D4ED8;
 }
 
 .table-btn-action.delete {
-    color: #EF4444;
+    color: #DC2626;
 }
 
 .table-btn-action.delete:hover {
-    background-color: #EF4444;
+    background-color: #DC2626;
     color: #FFFFFF;
-    border-color: #EF4444;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+    border-color: #DC2626;
 }
 
 .table-btn-action.accent:hover {
     background-color: #ffa916;
     color: #0A0E2E;
     border-color: #ffa916;
-    box-shadow: 0 4px 10px rgba(255, 169, 22, 0.3);
 }
 
-/* Badge styles with status dot */
+/* Badge styles with status dot (WCAG AA contrast >= 4.5:1) */
 .badge-table {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     padding: 0.25rem 0.65rem;
-    font-size: 0.725rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
     border-radius: 9999px;
+    white-space: nowrap;
 }
 
 .badge-table::before {
@@ -339,12 +274,13 @@
     width: 6px;
     height: 6px;
     border-radius: 9999px;
+    flex-shrink: 0;
 }
 
 .badge-table.success {
-    background-color: rgba(16, 185, 129, 0.1);
-    color: #059669;
-    border: 1px solid rgba(16, 185, 129, 0.2);
+    background-color: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
 }
 .badge-table.success::before {
     background-color: #10B981;
@@ -352,9 +288,9 @@
 
 .badge-table.pending,
 .badge-table.warning {
-    background-color: rgba(245, 158, 11, 0.1);
-    color: #D97706;
-    border: 1px solid rgba(245, 158, 11, 0.2);
+    background-color: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
 }
 .badge-table.pending::before,
 .badge-table.warning::before {
@@ -363,9 +299,9 @@
 
 .badge-table.failed,
 .badge-table.danger {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: #DC2626;
-    border: 1px solid rgba(239, 68, 68, 0.2);
+    background-color: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
 }
 .badge-table.failed::before,
 .badge-table.danger::before {
@@ -373,19 +309,30 @@
 }
 
 .badge-table.accent {
-    background-color: rgba(255, 169, 22, 0.15);
-    color: #B45309;
-    border: 1px solid rgba(255, 169, 22, 0.3);
+    background-color: #FFFBEB;
+    color: #92400E;
+    border: 1px solid #FCD34D;
 }
 .badge-table.accent::before {
-    background-color: #ffa916;
+    background-color: #F59E0B;
 }
 
 .badge-table.info {
-    background-color: rgba(59, 130, 246, 0.1);
+    background-color: #EFF6FF;
     color: #1D4ED8;
-    border: 1px solid rgba(59, 130, 246, 0.25);
+    border: 1px solid #BFDBFE;
 }
 .badge-table.info::before {
     background-color: #3B82F6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

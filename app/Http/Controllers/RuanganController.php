@@ -29,12 +29,13 @@ class RuanganController extends Controller
         }
 
         $ruangan = $query->orderBy('nama_ruang')->paginate(10)->withQueryString();
-        $gedungList = Gedung::orderBy('nama_gedung')->get();
-        $koordinatorList = User::where('role', 'dosen_tendik')->orderBy('nama')->get();
 
         if ($request->ajax()) {
             return view('ruangan._table', compact('ruangan'));
         }
+
+        $gedungList = Gedung::orderBy('nama_gedung')->get();
+        $koordinatorList = User::where('role', 'dosen_tendik')->orderBy('nama')->get();
 
         return view('ruangan.index', compact('ruangan', 'gedungList', 'koordinatorList'));
     }

@@ -41,60 +41,53 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
                 <div class="flex items-center gap-2 mb-1">
-                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0A0E2E] text-[#ffa916] text-xs shadow-xs">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 16 16">
-                            <path d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1z" />
-                        </svg>
-                    </span>
                     <h1 class="text-2xl font-bold tracking-tight text-[#0A0E2E]">Laporan & Rekapitulasi</h1>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a id="btnEksporExcel" href="{{ route('laporan.excel', $filter) }}"
-                    class="px-4 py-2 bg-[#1D6F42] hover:bg-[#155231] text-white rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(29,111,66,0.25)] hover:shadow-[0_6px_16px_rgba(29,111,66,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
+                <x-ui.button id="btnEksporExcel" href="{{ route('laporan.excel', $filter) }}" variant="excel" size="sm">
                     <x-heroicon-o-table-cells class="w-4 h-4 stroke-2" />
                     <span>Ekspor Excel</span>
-                </a>
-                <a id="btnEksporPdf" href="{{ route('laporan.pdf', $filter) }}"
-                    class="px-4 py-2 bg-[#C8102E] hover:bg-[#A50D26] text-white rounded-xl text-xs font-bold transition-all shadow-[0_4px_12px_rgba(200,16,46,0.25)] hover:shadow-[0_6px_16px_rgba(200,16,46,0.35)] flex items-center gap-1.5 active:scale-95 cursor-pointer">
+                </x-ui.button>
+                <x-ui.button id="btnEksporPdf" href="{{ route('laporan.pdf', $filter) }}" variant="pdf" size="sm">
                     <x-heroicon-o-document-arrow-down class="w-4 h-4 stroke-2" />
                     <span>Ekspor PDF</span>
-                </a>
+                </x-ui.button>
             </div>
         </div>
 
         <!-- 4 Bento Metric Cards ala Spark Admin -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <!-- Card 1: Valuasi Total Aset -->
-            <div class="bg-white rounded-2xl border border-[#E9EFEF] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-[#DEE2E7] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold text-[#6C7E75]">Valuasi Total Aset</span>
-                    <span class="w-8 h-8 rounded-xl bg-[#0A0E2E]/5 border border-[#E9EFEF] flex items-center justify-center text-[#0A0E2E]">
+                    <span class="text-xs font-semibold text-[#495465]">Valuasi Total Aset</span>
+                    <span class="w-8 h-8 rounded-xl bg-[#0A0E2E]/5 border border-[#DEE2E7] flex items-center justify-center text-[#0A0E2E]">
                         <x-heroicon-o-banknotes class="w-4 h-4" />
                     </span>
                 </div>
                 <div>
-                    <div class="text-xl sm:text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
+                    <div class="text-xl sm:text-2xl font-extrabold text-[#0A0E2E] tracking-tight tabular-nums">
                         Rp {{ number_format($totalNilaiPerolehan, 0, ',', '.') }}
                     </div>
-                    <div class="text-xs text-[#6C7E75] font-medium mt-1">
-                        Nilai Buku: <span class="text-emerald-600 font-bold">Rp {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
+                    <div class="text-xs text-[#495465] font-medium mt-1 tabular-nums">
+                        Nilai Buku: <span class="text-emerald-700 font-bold">Rp {{ number_format($totalNilaiBuku ?? 0, 0, ',', '.') }}</span>
                     </div>
                 </div>
             </div>
 
             <!-- Card 2: Total Fisik Unit -->
-            <div class="bg-white rounded-2xl border border-[#E9EFEF] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-[#DEE2E7] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold text-[#6C7E75]">Total Fisik Unit</span>
-                    <span class="w-8 h-8 rounded-xl bg-[#0A0E2E]/5 border border-[#E9EFEF] flex items-center justify-center text-[#0A0E2E]">
+                    <span class="text-xs font-semibold text-[#495465]">Total Fisik Unit</span>
+                    <span class="w-8 h-8 rounded-xl bg-[#0A0E2E]/5 border border-[#DEE2E7] flex items-center justify-center text-[#0A0E2E]">
                         <x-heroicon-o-archive-box class="w-4 h-4" />
                     </span>
                 </div>
                 <div>
-                    <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight">
-                        {{ number_format($totalUnit, 0, ',', '.') }} <span class="text-sm font-semibold text-[#6C7E75]">Unit</span>
+                    <div class="text-2xl font-extrabold text-[#0A0E2E] tracking-tight tabular-nums">
+                        {{ number_format($totalUnit, 0, ',', '.') }} <span class="text-sm font-semibold text-[#495465]">Unit</span>
                     </div>
                 </div>
             </div>
@@ -103,19 +96,19 @@
             @php
                 $rasioBaik = $totalUnit > 0 ? round(($totalBaik / $totalUnit) * 100, 1) : 0;
             @endphp
-            <div class="bg-white rounded-2xl border border-[#E9EFEF] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-[#DEE2E7] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold text-[#6C7E75]">Kondisi Siap Pakai</span>
-                    <span class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                    <span class="text-xs font-semibold text-[#495465]">Kondisi Siap Pakai</span>
+                    <span class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
                         <x-heroicon-o-check-circle class="w-4 h-4" />
                     </span>
                 </div>
                 <div>
-                    <div class="text-2xl font-extrabold text-emerald-600 tracking-tight">
-                        {{ number_format($totalBaik, 0, ',', '.') }} <span class="text-sm font-semibold text-[#6C7E75]">Unit</span>
+                    <div class="text-2xl font-extrabold text-emerald-700 tracking-tight tabular-nums">
+                        {{ number_format($totalBaik, 0, ',', '.') }} <span class="text-sm font-semibold text-[#495465]">Unit</span>
                     </div>
-                    <div class="inline-flex items-center gap-1.5 mt-1.5 text-xs font-bold text-emerald-600">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <div class="inline-flex items-center gap-1.5 mt-1.5 text-xs font-bold text-emerald-700 tabular-nums">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>{{ $rasioBaik }}% dalam kondisi prima</span>
                     </div>
                 </div>
@@ -125,18 +118,18 @@
             @php
                 $rasioRusak = $totalUnit > 0 ? round(($totalRusak / $totalUnit) * 100, 1) : 0;
             @endphp
-            <div class="bg-white rounded-2xl border border-[#E9EFEF] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-[#DEE2E7] p-4 sm:p-5 shadow-[0_2px_12px_rgba(10,14,46,0.03)] flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold text-[#6C7E75]">Perlu Penanganan</span>
-                    <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                    <span class="text-xs font-semibold text-[#495465]">Perlu Penanganan</span>
+                    <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
                         <x-heroicon-o-wrench-screwdriver class="w-4 h-4" />
                     </span>
                 </div>
                 <div>
-                    <div class="text-2xl font-extrabold text-amber-600 tracking-tight">
-                        {{ number_format($totalRusak, 0, ',', '.') }} <span class="text-sm font-semibold text-[#6C7E75]">Unit</span>
+                    <div class="text-2xl font-extrabold text-amber-700 tracking-tight tabular-nums">
+                        {{ number_format($totalRusak, 0, ',', '.') }} <span class="text-sm font-semibold text-[#495465]">Unit</span>
                     </div>
-                    <div class="inline-flex items-center gap-1.5 mt-1.5 text-xs font-bold text-amber-600">
+                    <div class="inline-flex items-center gap-1.5 mt-1.5 text-xs font-bold text-amber-700 tabular-nums">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                         <span>{{ $rasioRusak }}% rusak ringan / berat</span>
                     </div>
@@ -144,25 +137,25 @@
             </div>
         </div>
 
-        <!-- Filter Toolbar ala Spark Admin -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E9EFEF] shadow-2xs mb-5">
-            <form id="filterForm" method="GET" @submit.prevent class="flex flex-wrap items-center gap-3">
+        <!-- Filter Toolbar -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#DEE2E7] shadow-sm mb-5">
+            <form id="filterForm" method="GET" @submit.prevent class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:flex xl:flex-wrap xl:items-center gap-3">
                 <!-- Search Box -->
-                <div class="relative flex-1 min-w-[220px]">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6C7E75]">
+                <div class="relative sm:col-span-2 lg:col-span-3 xl:flex-1 xl:min-w-[220px]">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#495465]">
                         <x-heroicon-o-magnifying-glass class="w-4 h-4" />
                     </div>
                     <input type="text" id="inputCari" name="q" value="{{ $filter['q'] ?? '' }}"
                         placeholder="Cari nama barang, kode aset, merek..."
                         aria-label="Cari nama barang, kode aset, atau merek"
                         x-on:input.debounce.400ms="terapkanFilter()"
-                        class="w-full pl-9 pr-3.5 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
+                        class="w-full pl-9 pr-3.5 py-2.5 min-h-[42px] bg-white border border-[#DEE2E7] rounded-xl text-base sm:text-sm text-[#181B21] placeholder-[#9EA9B9] transition-colors focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B]" />
                 </div>
 
                 <!-- Filter Gedung -->
-                <div class="w-full sm:w-44">
+                <div class="xl:w-44">
                     <select id="selectGedung" name="gedung_id" aria-label="Filter berdasarkan gedung" x-on:change="terapkanFilter()"
-                        class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
+                        class="w-full px-3 py-2.5 min-h-[42px] bg-white border border-[#DEE2E7] rounded-xl text-base sm:text-sm text-[#181B21] transition-colors focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] cursor-pointer">
                         <option value="">Semua Gedung</option>
                         @foreach ($gedungList as $g)
                             <option value="{{ $g->gedung_id }}" @selected(($filter['gedung_id'] ?? '') == $g->gedung_id)>
@@ -173,9 +166,9 @@
                 </div>
 
                 <!-- Filter Kondisi -->
-                <div class="w-full sm:w-40">
+                <div class="xl:w-40">
                     <select id="selectKondisi" name="kondisi" aria-label="Filter berdasarkan kondisi" x-on:change="terapkanFilter()"
-                        class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
+                        class="w-full px-3 py-2.5 min-h-[42px] bg-white border border-[#DEE2E7] rounded-xl text-base sm:text-sm text-[#181B21] transition-colors focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] cursor-pointer">
                         <option value="">Semua Kondisi</option>
                         @foreach (['Baik', 'Rusak Ringan', 'Rusak Berat'] as $k)
                             <option value="{{ $k }}" @selected(($filter['kondisi'] ?? '') === $k)>{{ $k }}</option>
@@ -184,9 +177,9 @@
                 </div>
 
                 <!-- Filter Tahun Perolehan -->
-                <div class="w-full sm:w-36">
+                <div class="xl:w-36">
                     <select id="selectTahun" name="tahun" aria-label="Filter berdasarkan tahun perolehan" x-on:change="terapkanFilter()"
-                        class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] transition-all outline-hidden cursor-pointer">
+                        class="w-full px-3 py-2.5 min-h-[42px] bg-white border border-[#DEE2E7] rounded-xl text-base sm:text-sm text-[#181B21] transition-colors focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B] cursor-pointer">
                         <option value="">Semua Tahun</option>
                         @foreach ($tahunList as $thn)
                             <option value="{{ $thn }}" @selected(($filter['tahun'] ?? '') == $thn)>{{ $thn }}</option>
@@ -195,25 +188,24 @@
                 </div>
 
                 <!-- Filter Sumber Dana -->
-                <div class="w-full sm:w-44">
+                <div class="xl:w-44">
                     <input type="text" id="inputSumberDana" name="sumber_dana" value="{{ $filter['sumber_dana'] ?? '' }}"
                         placeholder="Sumber dana..."
                         aria-label="Filter berdasarkan sumber dana"
                         x-on:input.debounce.400ms="terapkanFilter()"
-                        class="w-full px-3 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
+                        class="w-full px-3 py-2.5 min-h-[42px] bg-white border border-[#DEE2E7] rounded-xl text-base sm:text-sm text-[#181B21] placeholder-[#9EA9B9] transition-colors focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B]" />
                 </div>
 
                 <!-- Tombol Reset -->
-                <button type="button" @click="resetFilter()"
-                    class="px-3 py-2.5 rounded-xl text-xs font-semibold text-[#6C7E75] hover:text-[#0A0E2E] hover:bg-[#F4F6F5] border border-[#E9EFEF] transition-colors flex items-center gap-1.5 cursor-pointer">
+                <x-ui.button type="button" variant="outline" size="sm" class="min-h-[42px]" @click="resetFilter()">
                     <x-heroicon-o-arrow-path class="w-3.5 h-3.5" />
                     <span>Reset</span>
-                </button>
+                </x-ui.button>
             </form>
         </div>
 
-        <!-- Tabel Data Spark AJAX Wrapper -->
-        <div id="tabelWrapper">
+        <!-- Tabel Data AJAX Wrapper -->
+        <div id="tabelWrapper" aria-live="polite">
             @include('laporan._table', ['preview' => $preview])
         </div>
 

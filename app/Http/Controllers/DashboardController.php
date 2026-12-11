@@ -12,22 +12,24 @@ class DashboardController extends Controller
     public function index()
     {
         $totalRuangan = Ruangan::count();
-        $totalBarang = Barang::sum('jumlah');
-        $totalNilaiAset = Barang::sum('total_harga');
         $totalNilaiBuku = Barang::with('jenis')
             ->get(['barang_id', 'jenis_id', 'tahun_perolehan', 'masa_manfaat', 'harga_satuan', 'jumlah', 'total_harga'])
             ->sum('nilai_buku');
 
-        // 1 query saja untuk hitung semua kondisi sekaligus
-        $kondisiSum = Barang::selectRaw('
+        // 1 query saja untuk hitung total unit, total nilai perolehan, dan semua kondisi sekaligus
+        $summary = Barang::selectRaw('
+            COALESCE(SUM(jumlah), 0) as total_jumlah,
+            COALESCE(SUM(COALESCE(total_harga, harga_satuan * jumlah)), 0) as total_nilai,
             COALESCE(SUM(kondisi_baik), 0) as total_baik,
             COALESCE(SUM(kondisi_rusak_ringan), 0) as total_rusak_ringan,
             COALESCE(SUM(kondisi_rusak_berat), 0) as total_rusak_berat
         ')->first();
 
-        $jumlahBaik = (int) ($kondisiSum->total_baik ?? 0);
-        $jumlahRusakRingan = (int) ($kondisiSum->total_rusak_ringan ?? 0);
-        $jumlahRusakBerat = (int) ($kondisiSum->total_rusak_berat ?? 0);
+        $totalBarang = (int) ($summary->total_jumlah ?? 0);
+        $totalNilaiAset = (float) ($summary->total_nilai ?? 0);
+        $jumlahBaik = (int) ($summary->total_baik ?? 0);
+        $jumlahRusakRingan = (int) ($summary->total_rusak_ringan ?? 0);
+        $jumlahRusakBerat = (int) ($summary->total_rusak_berat ?? 0);
         $barangRusakBerat = $jumlahRusakBerat;
 
         // 1 query saja untuk jumlah barang per gedung (total dan kondisi baik untuk dual bar chart)

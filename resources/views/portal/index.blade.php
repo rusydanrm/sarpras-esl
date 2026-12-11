@@ -31,48 +31,41 @@
         }
     }" @click="handleGridClick($event)">
 
-        <!-- Hero Promo Banner ala Spark Admin -->
-        <div class="bg-[#0A0E2E] rounded-3xl p-6 sm:p-8 lg:p-10 text-white relative overflow-hidden shadow-[0_12px_36px_rgba(10,14,46,0.14)] mb-8">
-            <!-- Decorative Spark Background Shape -->
-            <div class="absolute -right-8 -bottom-8 w-64 h-64 opacity-10 pointer-events-none text-[#ffa916]">
-                <svg class="w-full h-full fill-current" viewBox="0 0 16 16">
-                    <path d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1z"/>
-                </svg>
-            </div>
-
+        <!-- Hero Banner -->
+        <div class="bg-[#0A0E2E] rounded-2xl p-6 sm:p-8 lg:p-10 text-white relative overflow-hidden shadow-md mb-6">
             <div class="relative z-10">
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-5 text-white">
-                    Data Fasilitas, Inventaris & Ruangan
+                    Data Fasilitas, Inventaris &amp; Ruangan
                 </h1>
 
                 <!-- Quick Stats Pills -->
-                <div class="flex flex-wrap items-center gap-3 pt-2">
-                    <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-[#ffa916] text-[#0A0E2E] flex items-center justify-center font-bold text-xs">
+                <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-3 pt-1 tabular-nums">
+                    <div class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-[#ffa916] text-[#0A0E2E] flex items-center justify-center font-bold text-xs shrink-0">
                             <x-heroicon-o-home-modern class="w-4 h-4 stroke-2" />
                         </div>
                         <div>
-                            <div class="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">Ruangan</div>
+                            <div class="text-xs text-slate-300 font-semibold">Ruangan</div>
                             <div class="text-sm font-extrabold text-white">{{ $totalRuangan ?? 0 }} Ruang</div>
                         </div>
                     </div>
 
-                    <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-400 text-[#0A0E2E] flex items-center justify-center font-bold text-xs">
+                    <div class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-400 text-[#0A0E2E] flex items-center justify-center font-bold text-xs shrink-0">
                             <x-heroicon-o-cube class="w-4 h-4 stroke-2" />
                         </div>
                         <div>
-                            <div class="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">Total Unit</div>
+                            <div class="text-xs text-slate-300 font-semibold">Total Unit</div>
                             <div class="text-sm font-extrabold text-white">{{ number_format($totalBarang ?? 0) }} Unit</div>
                         </div>
                     </div>
 
-                    <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-blue-400 text-[#0A0E2E] flex items-center justify-center font-bold text-xs">
+                    <div class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-400 text-[#0A0E2E] flex items-center justify-center font-bold text-xs shrink-0">
                             <x-heroicon-o-banknotes class="w-4 h-4 stroke-2" />
                         </div>
                         <div>
-                            <div class="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">Nilai Aset Terdata</div>
+                            <div class="text-xs text-slate-300 font-semibold">Nilai Aset Terdata</div>
                             <div class="text-sm font-extrabold text-white">Rp {{ number_format($totalNilaiSeluruh ?? 0, 0, ',', '.') }}</div>
                         </div>
                     </div>
@@ -81,58 +74,60 @@
         </div>
 
         <!-- Filter & Search Section -->
-        <div class="mb-6 space-y-4">
+        <div class="mb-6 space-y-3">
             <!-- Hidden Filter Form for AJAX sync -->
             <form id="filterForm" method="GET" @submit.prevent class="hidden">
                 <input type="hidden" name="gedung_id" id="inputGedung" :value="gedungAktif">
             </form>
 
-            <!-- Gedung Tabs ala Spark Category Pills -->
-            <div class="overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden select-none">
-                <div class="flex items-center gap-2 min-w-max p-0.5">
-                    <button type="button"
-                        @click="pilihGedung('')"
-                        :class="gedungAktif === '' 
-                            ? 'bg-[#0A0E2E] text-white shadow-xs font-semibold' 
-                            : 'bg-white border border-[#E9EFEF] text-[#495465] hover:bg-[#F4F6F5] hover:text-[#0A0E2E] font-medium'"
-                        class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer shadow-2xs">
-                        <span>Semua Gedung</span>
-                        <span :class="gedungAktif === '' ? 'bg-[#ffa916] text-[#0A0E2E] font-bold' : 'bg-[#F4F6F5] text-[#6C7E75] font-semibold'"
-                            class="text-[11px] px-2 py-0.5 rounded-full transition-colors">
-                            {{ $totalRuangan ?? 0 }}
-                        </span>
-                    </button>
-
-                    @foreach ($gedungList as $g)
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Gedung Tabs -->
+                <div class="overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden select-none">
+                    <div class="flex items-center gap-2 min-w-max p-0.5">
                         <button type="button"
-                            @click="pilihGedung('{{ $g->gedung_id }}')"
-                            :class="gedungAktif == '{{ $g->gedung_id }}' 
-                                ? 'bg-[#0A0E2E] text-white shadow-xs font-semibold' 
-                                : 'bg-white border border-[#E9EFEF] text-[#495465] hover:bg-[#F4F6F5] hover:text-[#0A0E2E] font-medium'"
-                            class="px-4 py-2 rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer shadow-2xs">
-                            <span>{{ $g->nama_gedung }}</span>
+                            @click="pilihGedung('')"
+                            :aria-pressed="(gedungAktif === '').toString()"
+                            :class="gedungAktif === '' 
+                                ? 'bg-[#0A0E2E] text-white shadow-sm font-semibold' 
+                                : 'bg-white border border-[#DEE2E7] text-[#495465] hover:bg-[#F7F8F9] hover:text-[#181B21] font-medium'"
+                            class="px-4 py-2 min-h-[40px] rounded-xl text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30">
+                            <span>Semua Gedung</span>
+                            <span :class="gedungAktif === '' ? 'bg-[#ffa916] text-[#0A0E2E] font-bold' : 'bg-[#F7F8F9] text-[#495465] font-semibold'"
+                                class="text-xs px-2 py-0.5 rounded-full transition-colors tabular-nums">
+                                {{ $totalRuangan ?? 0 }}
+                            </span>
                         </button>
-                    @endforeach
-                </div>
-            </div>
 
-            <!-- Search Toolbar Card -->
-            <div class="bg-white p-4 rounded-2xl border border-[#E9EFEF] shadow-2xs">
-                <div class="relative max-w-md">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6C7E75]">
+                        @foreach ($gedungList as $g)
+                            <button type="button"
+                                @click="pilihGedung('{{ $g->gedung_id }}')"
+                                :aria-pressed="(gedungAktif == '{{ $g->gedung_id }}').toString()"
+                                :class="gedungAktif == '{{ $g->gedung_id }}' 
+                                    ? 'bg-[#0A0E2E] text-white shadow-sm font-semibold' 
+                                    : 'bg-white border border-[#DEE2E7] text-[#495465] hover:bg-[#F7F8F9] hover:text-[#181B21] font-medium'"
+                                class="px-4 py-2 min-h-[40px] rounded-xl text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30">
+                                <span>{{ $g->nama_gedung }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full lg:w-80 shrink-0">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#495465]">
                         <x-heroicon-o-magnifying-glass class="w-4 h-4" />
                     </div>
-                    <input type="text" form="filterForm" name="cari" value="{{ request('cari') }}"
-                        placeholder="Cari nama atau kode ruangan..."
+                    <input type="search" form="filterForm" name="cari" value="{{ request('cari') }}"
+                        placeholder="Cari nama atau kode ruangan…"
                         aria-label="Cari nama atau kode ruangan"
                         x-on:input.debounce.400ms="terapkanFilter()"
-                        class="w-full pl-9 pr-3.5 py-2.5 bg-[#F4F6F5] border border-transparent focus:border-[#ffa916] focus:bg-white rounded-xl text-xs font-medium text-[#0A0E2E] placeholder-[#6C7E75] transition-all outline-hidden" />
+                        class="w-full pl-10 pr-3.5 py-2.5 min-h-[42px] bg-white border border-[#DEE2E7] rounded-xl text-base sm:text-sm text-[#181B21] placeholder-[#9EA9B9] transition-colors focus:outline-none focus:ring-2 focus:ring-[#120F8B]/15 focus:border-[#120F8B]" />
                 </div>
             </div>
         </div>
 
         <!-- Ruangan Cards Grid Container -->
-        <div id="gridWrapper">
+        <div id="gridWrapper" aria-live="polite">
             @include('portal._grid', ['ruanganList' => $ruanganList])
         </div>
 

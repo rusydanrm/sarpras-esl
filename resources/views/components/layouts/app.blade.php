@@ -17,35 +17,35 @@
 </head>
 
 <body
-    class="bg-[#F4F6F5] text-[#0B130F] font-['Plus_Jakarta_Sans',sans-serif] antialiased selection:bg-[#120F8B] selection:text-white">
+    class="bg-[#F7F8F9] text-[#181B21] font-['Plus_Jakarta_Sans',sans-serif] antialiased selection:bg-[#120F8B] selection:text-white">
     <a href="#main-content"
-        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#0A0E2E] focus:text-white focus:px-4 focus:py-2 focus:rounded-xl focus:text-xs focus:font-bold focus:shadow-lg">
+        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#0A0E2E] focus:text-white focus:px-4 focus:py-2.5 focus:rounded-xl focus:text-xs focus:font-bold focus:shadow-lg">
         Loncat ke konten utama
     </a>
     <div x-data="{ sidebarOpen: false }" class="flex min-h-screen">
 
-        <!-- Mobile Backdrop -->
-        <div x-show="sidebarOpen" x-cloak x-transition:enter="transition ease-out duration-250"
+        <!-- Mobile & Tablet Backdrop -->
+        <div x-show="sidebarOpen" x-cloak x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
+            x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0" @click="sidebarOpen = false"
-            class="fixed inset-0 bg-[#0A0E2E]/60 backdrop-blur-sm z-40 md:hidden">
+            class="fixed inset-0 bg-[#0A0E2E]/60 backdrop-blur-sm z-40 lg:hidden">
         </div>
 
-        <!-- Sidebar Component (Spark Admin Dark Style with IPB Navy & Amber Accent) -->
+        <!-- Sidebar Component -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="w-72 bg-[#0A0E2E] text-white border-r border-white/10 flex flex-col fixed h-full z-50 transition-transform duration-300 ease-out md:translate-x-0 shadow-2xl">
+            class="w-72 bg-[#0A0E2E] text-white border-r border-white/10 flex flex-col fixed h-full z-50 transition-transform duration-200 ease-out lg:translate-x-0 shadow-2xl">
 
             <!-- Brand Identity -->
-            <div class="h-20 px-6 flex items-center justify-between border-b border-white/10 shrink-0">
+            <div class="h-16 sm:h-20 px-6 flex items-center justify-between border-b border-white/10 shrink-0">
                 <a href="{{ route('dashboard') }}"
                     @click="sidebarOpen = false"
-                    class="flex items-center cursor-pointer group transition-transform duration-150 active:scale-95">
-                    <img src="{{ asset('images/logo_esl.png') }}" alt="Logo Departemen ESL"
+                    class="flex items-center cursor-pointer group transition-transform duration-150 active:scale-[0.98] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffa916]">
+                    <img src="{{ asset('images/logo_esl.png') }}" alt="Logo Departemen ESL" width="180" height="40"
                         class="h-9 sm:h-10 w-auto max-w-[200px] object-contain pointer-events-none group-hover:opacity-90 transition-opacity">
                 </a>
                 <button type="button" @click="sidebarOpen = false" aria-label="Tutup menu"
-                    class="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">✕</button>
+                    class="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffa916]">✕</button>
             </div>
 
             <!-- Navigation Menu (Categorized ala Spark Admin) -->
@@ -91,7 +91,7 @@
                 @foreach ($sections as $section)
                     @if (count($section['items']) > 0)
                         <div>
-                            <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400/80 px-3 mb-2">
+                            <div class="text-xs font-bold uppercase tracking-widest text-slate-400/80 px-3 mb-2">
                                 {{ $section['title'] }}
                             </div>
                             <ul class="space-y-1">
@@ -103,18 +103,19 @@
                                     @endphp
                                     <li>
                                         <a href="{{ $targetUrl }}" @click="sidebarOpen = false"
-                                            class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 active:scale-[0.98] group cursor-pointer relative
+                                            @if ($active) aria-current="page" @endif
+                                            class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors duration-150 group cursor-pointer relative focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffa916]
                                                 {{ $active 
-                                                    ? 'bg-white/[0.08] text-white font-semibold shadow-sm before:absolute before:-left-4 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#ffa916] before:rounded-r-full' 
-                                                    : 'text-slate-400 hover:text-white hover:bg-white/[0.04] font-medium' }}">
+                                                    ? 'bg-white/[0.1] text-white font-semibold shadow-sm before:absolute before:-left-4 before:top-2 before:bottom-2 before:w-1.5 before:bg-[#ffa916] before:rounded-r-full' 
+                                                    : 'text-slate-300 hover:text-white hover:bg-white/[0.05] font-medium' }}">
                                             <span class="flex items-center gap-3 pointer-events-none">
                                                 <x-dynamic-component :component="'heroicon-o-' . $item['icon']"
-                                                    class="w-5 h-5 shrink-0 transition-transform duration-150 group-hover:scale-105 pointer-events-none {{ $active ? 'text-[#ffa916]' : 'text-slate-400 group-hover:text-white' }}" />
+                                                    class="w-5 h-5 shrink-0 pointer-events-none {{ $active ? 'text-[#ffa916]' : 'text-slate-400 group-hover:text-white' }}" />
                                                 {{ $item['label'] }}
                                             </span>
                                             @if ($item['route'] === 'pengguna.index' && ($jumlahPendingSidebar ?? 0) > 0)
                                                 <span
-                                                    class="bg-[#ffa916] text-[#0A0E2E] text-[11px] font-extrabold rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center shrink-0 shadow-sm leading-none pointer-events-none">
+                                                    class="bg-[#ffa916] text-[#0A0E2E] text-xs font-extrabold rounded-full min-w-[22px] h-5 px-1.5 flex items-center justify-center shrink-0 shadow-sm leading-none pointer-events-none tabular-nums">
                                                     {{ $jumlahPendingSidebar }}
                                                 </span>
                                             @endif
@@ -129,15 +130,15 @@
 
             <!-- Bottom Profile Card (Spark Admin Style) -->
             <div class="p-4 border-t border-white/10 shrink-0 bg-black/20">
-                <div class="bg-white/[0.05] border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                <div class="bg-white/[0.06] border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2.5">
                     <a href="{{ route('profile.edit') }}" @click="sidebarOpen = false" title="Edit Profil"
-                        class="flex items-center gap-2.5 min-w-0 flex-1 rounded-xl hover:opacity-90 transition-opacity">
-                        <div class="w-9 h-9 rounded-xl bg-[#ffa916]/15 text-[#ffa916] border border-[#ffa916]/30 flex items-center justify-center text-sm font-bold shrink-0">
+                        class="flex items-center gap-2.5 min-w-0 flex-1 rounded-xl hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffa916]">
+                        <div class="w-9 h-9 rounded-xl bg-[#ffa916] text-[#0A0E2E] flex items-center justify-center text-sm font-extrabold shrink-0">
                             {{ strtoupper(substr($user->nama, 0, 1)) }}
                         </div>
                         <div class="min-w-0">
                             <div class="text-xs font-bold text-white truncate">{{ $user->nama }}</div>
-                            <div class="text-[10px] text-slate-400 font-medium capitalize truncate">
+                            <div class="text-xs text-slate-300 font-medium capitalize truncate">
                                 {{ str_replace('_', '/', $user->role) }}
                             </div>
                         </div>
@@ -147,7 +148,7 @@
                         <button type="submit"
                             title="Keluar"
                             aria-label="Keluar"
-                            class="w-8 h-8 rounded-lg flex items-center justify-center text-rose-400 hover:text-white hover:bg-rose-500/20 transition-all active:scale-95 cursor-pointer">
+                            class="w-9 h-9 rounded-lg flex items-center justify-center text-rose-300 hover:text-white hover:bg-rose-500/25 transition-colors active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400">
                             <x-heroicon-o-arrow-right-on-rectangle class="w-4 h-4" />
                         </button>
                     </form>
@@ -156,21 +157,21 @@
         </aside>
 
         <!-- Main Wrapper Area -->
-        <div class="flex-1 md:ml-72 min-w-0 flex flex-col">
-            <!-- Top Navbar Component (Spark Admin Style with Centered Search & Quick Actions) -->
-            <header class="h-20 flex items-center justify-between px-6 md:px-8 bg-white/90 backdrop-blur-md border-b border-[#E9EFEF] sticky top-0 z-30 shrink-0">
+        <div class="flex-1 lg:ml-72 min-w-0 flex flex-col">
+            <!-- Top Navbar Component -->
+            <header class="h-16 sm:h-20 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-white/95 backdrop-blur-sm border-b border-[#DEE2E7] sticky top-0 z-30 shrink-0">
                 <div class="flex items-center gap-3">
-                    <!-- Mobile Sidebar Toggle -->
-                    <button type="button" @click="sidebarOpen = true" aria-label="Buka menu"
-                        class="md:hidden w-10 h-10 rounded-xl border border-[#E9EFEF] flex items-center justify-center text-slate-600 hover:bg-[#F4F6F5] text-lg cursor-pointer">
+                    <!-- Mobile & Tablet Sidebar Toggle -->
+                    <button type="button" @click="sidebarOpen = true" aria-label="Buka menu" :aria-expanded="sidebarOpen.toString()"
+                        class="lg:hidden w-10 h-10 rounded-xl border border-[#DEE2E7] bg-white flex items-center justify-center text-[#181B21] hover:bg-[#F7F8F9] text-lg cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30">
                         ☰
                     </button>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5 sm:gap-3">
                     <!-- Fullscreen Toggle -->
                     <button type="button" onclick="if(!document.fullscreenElement){document.documentElement.requestFullscreen();}else{document.exitFullscreen();}"
-                        class="w-10 h-10 rounded-xl border border-[#E9EFEF] bg-white hover:bg-[#F4F6F5] flex items-center justify-center text-slate-600 hover:text-slate-900 transition-all shadow-[0_2px_6px_rgba(11,19,15,0.02)] cursor-pointer"
+                        class="w-10 h-10 rounded-xl border border-[#DEE2E7] bg-white hover:bg-[#F7F8F9] flex items-center justify-center text-[#495465] hover:text-[#181B21] transition-colors shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30"
                         aria-label="Layar Penuh"
                         title="Layar Penuh">
                         <x-heroicon-o-arrows-pointing-out class="w-4 h-4" />
@@ -179,15 +180,15 @@
                     <!-- Notification Bell -->
                     <x-notifikasi-bell />
 
-                    <!-- User Profile Pill (Spark Admin Style) -->
+                    <!-- User Profile Pill -->
                     <a href="{{ route('profile.edit') }}" title="Edit Profil"
-                        class="hidden sm:flex items-center gap-2.5 pl-3 border-l border-[#E9EFEF] hover:opacity-80 transition-opacity">
+                        class="hidden sm:flex items-center gap-2.5 pl-3 border-l border-[#DEE2E7] hover:opacity-80 transition-opacity rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30">
                         <div class="w-9 h-9 rounded-full bg-[#120F8B] text-white flex items-center justify-center text-xs font-bold shadow-sm">
                             {{ strtoupper(substr($user->nama, 0, 1)) }}
                         </div>
                         <div class="text-left">
-                            <div class="text-xs font-bold text-slate-900 leading-tight">{{ $user->nama }}</div>
-                            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                            <div class="text-xs font-bold text-[#181B21] leading-tight">{{ $user->nama }}</div>
+                            <div class="text-xs text-[#495465] font-medium capitalize">
                                 {{ str_replace('_', '/', $user->role) }}
                             </div>
                         </div>
@@ -196,7 +197,7 @@
             </header>
 
             <!-- Main Content Container -->
-            <main id="main-content" class="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
+            <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
                 {{ $slot }}
             </main>
         </div>

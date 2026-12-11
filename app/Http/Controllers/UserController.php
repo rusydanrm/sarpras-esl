@@ -27,27 +27,29 @@ class UserController extends Controller
             });
         }
 
-        // Akun pending ditampilkan paling atas supaya tidak terlewat
-        $pengguna = $query->orderByRaw("FIELD(status, 'pending', 'aktif', 'nonaktif')")
+        // Akun pending ditampilkan paling atas secara portabel (MySQL & SQLite)
+        $pengguna = $query->orderByRaw("CASE status WHEN 'pending' THEN 1 WHEN 'aktif' THEN 2 WHEN 'nonaktif' THEN 3 ELSE 4 END")
             ->orderBy('nama')
             ->paginate(10)
             ->withQueryString();
 
-        $jumlahPending = User::where('status', 'pending')->count();
-        $totalPengguna = User::count();
-        $totalAktif = User::where('status', 'aktif')->count();
-        $totalNonaktif = User::where('status', 'nonaktif')->count();
-
-        $roleCounts = [
-            'admin' => User::where('role', 'admin')->count(),
-            'dosen_tendik' => User::where('role', 'dosen_tendik')->count(),
-            'teknisi' => User::where('role', 'teknisi')->count(),
-            'pimpinan' => User::where('role', 'pimpinan')->count(),
-        ];
-
         if ($request->ajax()) {
             return view('pengguna._table', compact('pengguna'));
         }
+
+        $statusGroup = User::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $jumlahPending = (int) ($statusGroup['pending'] ?? 0);
+        $totalAktif = (int) ($statusGroup['aktif'] ?? 0);
+        $totalNonaktif = (int) ($statusGroup['nonaktif'] ?? 0);
+        $totalPengguna = $jumlahPending + $totalAktif + $totalNonaktif;
+
+        $roleGroup = User::whereNotNull('role')->selectRaw('role, COUNT(*) as total')->groupBy('role')->pluck('total', 'role');
+        $roleCounts = [
+            'admin' => (int) ($roleGroup['admin'] ?? 0),
+            'dosen_tendik' => (int) ($roleGroup['dosen_tendik'] ?? 0),
+            'teknisi' => (int) ($roleGroup['teknisi'] ?? 0),
+            'pimpinan' => (int) ($roleGroup['pimpinan'] ?? 0),
+        ];
 
         return view('pengguna.index', compact(
             'pengguna',

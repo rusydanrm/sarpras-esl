@@ -29,13 +29,6 @@ class PengajuanController extends Controller
             $baseQuery->where($scopeTeknisi);
         }
 
-        $statusCounts = $baseQuery
-            ->select('status', DB::raw('count(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->toArray();
-        $totalSemua = array_sum($statusCounts);
-
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
@@ -45,13 +38,21 @@ class PengajuanController extends Controller
         }
 
         $pengajuan = $query->orderByDesc('tanggal_pengajuan')->paginate(10)->withQueryString();
-        $barangList = $user->role === 'pimpinan'
-            ? collect()
-            : Barang::with('ruangan')->orderBy('nama_barang')->get();
 
         if ($request->ajax()) {
             return view('pengajuan._table', compact('pengajuan'));
         }
+
+        $statusCounts = $baseQuery
+            ->select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
+        $totalSemua = array_sum($statusCounts);
+
+        $barangList = $user->role === 'pimpinan'
+            ? collect()
+            : Barang::with('ruangan')->orderBy('nama_barang')->get();
 
         return view('pengajuan.index', compact('pengajuan', 'barangList', 'statusCounts', 'totalSemua'));
     }

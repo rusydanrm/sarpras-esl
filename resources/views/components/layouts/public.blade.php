@@ -14,63 +14,61 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#F4F6F5] text-[#0A0E2E] antialiased min-h-screen flex flex-col font-sans selection:bg-[#ffa916] selection:text-[#0A0E2E]">
-    <!-- Topbar Navigation ala Spark Admin -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-[#E9EFEF] sticky top-0 z-30 shadow-[0_2px_12px_rgba(10,14,46,0.03)]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('portal.index') }}" class="flex items-center gap-2 group transition-transform active:scale-98">
-                    <img src="{{ asset('images/logo_esl.png') }}" alt="Departemen Ekonomi Sumberdaya & Lingkungan"
-                        class="h-9 sm:h-10 w-auto object-contain">
+<body class="bg-[#F7F8F9] text-[#181B21] antialiased min-h-screen flex flex-col font-sans selection:bg-[#120F8B] selection:text-white">
+    <a href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#0A0E2E] focus:text-white focus:px-4 focus:py-2.5 focus:rounded-xl focus:text-xs focus:font-bold focus:shadow-lg">
+        Loncat ke konten utama
+    </a>
+
+    <!-- Topbar Navigation -->
+    <header class="bg-white/95 backdrop-blur-sm border-b border-[#DEE2E7] sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="{{ route('portal.index') }}" class="flex items-center gap-2 group transition-transform active:scale-[0.98] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30">
+                    <img src="{{ asset('images/logo_esl.png') }}" alt="Departemen Ekonomi Sumberdaya dan Lingkungan" width="180" height="40"
+                        class="h-8 sm:h-10 w-auto object-contain">
                 </a>
-                <div class="hidden sm:block h-6 w-px bg-[#E9EFEF]"></div>
-                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0A0E2E] text-[#ffa916]">
-                    PORTAL PUBLIK
+                <div class="hidden md:block h-6 w-px bg-[#DEE2E7]"></div>
+                <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#0A0E2E] text-[#ffa916]">
+                    Portal Publik
                 </span>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <a href="{{ route('portal.index') }}"
-                    class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0A0E2E] hover:bg-[#F4F6F5] transition-colors flex items-center gap-1.5">
-                    <x-heroicon-o-building-office-2 class="w-4 h-4 text-[#6C7E75]" />
+                    class="hidden sm:inline-flex px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold text-[#181B21] hover:bg-[#F7F8F9] transition-colors items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30">
+                    <x-heroicon-o-building-office-2 class="w-4 h-4 text-[#495465]" />
                     <span>Katalog Ruangan</span>
                 </a>
 
                 @auth
-                    <a href="{{ route('dashboard') }}"
-                        class="px-4 py-2 bg-[#0A0E2E] text-[#ffa916] hover:bg-[#120F8B] rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95 cursor-pointer">
+                    <x-ui.button href="{{ route('dashboard') }}" variant="primary" size="sm">
                         <x-heroicon-o-squares-2x2 class="w-4 h-4" />
-                        <span>Buka Dashboard</span>
-                    </a>
+                        <span>Dashboard</span>
+                    </x-ui.button>
                 @else
-                    <a href="{{ route('login') }}"
-                        class="px-4 py-2 bg-[#0A0E2E] text-white hover:text-[#ffa916] hover:bg-[#120F8B] rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95 cursor-pointer">
+                    <x-ui.button href="{{ route('login') }}" variant="primary" size="sm">
                         <x-heroicon-o-arrow-right-on-rectangle class="w-4 h-4" />
                         <span>Masuk Staf</span>
-                    </a>
+                    </x-ui.button>
                 @endauth
             </div>
         </div>
     </header>
 
     <!-- Main Content Canvas -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {{ $slot }}
     </main>
 
-    <!-- Footer ala Spark Admin -->
-    <footer class="bg-white border-t border-[#E9EFEF] mt-auto py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6C7E75]">
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-[#0A0E2E] text-[#ffa916] text-[10px]">
-                    <svg class="w-3 h-3 fill-current" viewBox="0 0 16 16">
-                        <path d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1z"/>
-                    </svg>
-                </span>
+    <!-- Footer -->
+    <footer class="bg-white border-t border-[#DEE2E7] mt-auto py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#495465]">
+            <div class="text-center sm:text-left">
                 <span>&copy; {{ date('Y') }} Departemen Ekonomi Sumberdaya dan Lingkungan — IPB University</span>
             </div>
-            <div class="flex items-center gap-4 text-[11px]">
-                <a href="{{ route('login') }}" class="text-[#0A0E2E] font-semibold hover:text-[#ffa916] transition-colors">Area Login Staf & Dosen</a>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('login') }}" class="text-[#120F8B] font-semibold hover:underline transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#120F8B]/30">Area Login Staf &amp; Dosen</a>
             </div>
         </div>
     </footer>
